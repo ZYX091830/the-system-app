@@ -2767,12 +2767,167 @@ render();
 <script>
 (()=>{
 const box=document.createElement("section"); box.className="sys-frame";
-box.innerHTML=`<p style="margin-bottom:10px">Your data is stored only on this device.</p><button type="button" class="btn-primary" id="expBtn">Save backup</button> <button type="button" class="btn-ghost" id="impBtn">Restore backup</button><input type="file" id="impFile" accept=".json,application/json" hidden>`;
+box.innerHTML=`<p style="margin-bottom:10px">Your data is stored only on this device. Save a file or copy the JSON text below as a safe backup.</p>
+<div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px">
+  <button type="button" class="btn-primary" id="expBtn">Save backup</button>
+  <button type="button" class="btn-ghost" id="copyBakBtn">Copy JSON</button>
+  <button type="button" class="btn-ghost" id="impBtn">Restore file</button>
+</div>
+<input type="file" id="impFile" accept=".json,application/json,text/plain,*/*" hidden>
+<div id="bakStatus" style="font-size:12px;color:var(--text-muted);margin:4px 0 12px;min-height:16px"></div>
+<details id="bakPasteWrap" style="border:1px solid var(--border-subtle,rgba(255,255,255,0.12));border-radius:10px;padding:10px 12px">
+  <summary style="cursor:pointer;font-size:12.5px;font-weight:700;color:var(--text-primary)">Restore by pasting JSON (APK fallback)</summary>
+  <textarea id="bakPasteIn" class="sys-input" rows="4" placeholder="Paste your backup JSON here..." style="margin-top:8px;width:100%;min-height:92px;font-family:monospace;font-size:12px"></textarea>
+  <button type="button" class="btn-ghost" id="bakPasteBtn" style="margin-top:8px">Restore pasted JSON</button>
+</details>`;
 document.querySelector(".app-shell").appendChild(box);
 const f=box.querySelector("#impFile");
-box.querySelector("#expBtn").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(state)],{type:"application/json"}));a.download=`system-backup-${getToday()}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);};
+const setBakMsg=(msg,isErr)=>{const el=document.getElementById("bakStatus");if(el){el.textContent=msg;el.style.color=isErr?"#f87171":"var(--text-muted)";}};
+async function buildBackupJson(){
+  const snap=JSON.parse(JSON.stringify(state||{}));
+  try{
+    const req=indexedDB.open("system_journal_db",1);
+    const rows=await new Promise(res=>{
+      req.onsuccess=()=>{
+        try{
+          const db=req.result;
+          if(!db.objectStoreNames.contains("entries")){db.close();return res([]);}
+          const g=db.transaction("entries","readonly").objectStore("entries").getAll();
+          g.onsuccess=()=>{db.close();res(Array.isArray(g.result)?g.result:[]);};
+          g.onerror=()=>{db.close();res([]);};
+        }catch{res([]);}
+      };
+      req.onerror=()=>res([]);
+      req.onupgradeneeded=()=>{try{req.result.close();}catch{}res([]);};
+    });
+    if(rows.length){
+      if(!Array.isArray(snap.journal))snap.journal=[];
+      const keyFor=(j,i)=>`${j.date||""}|${j.id||i}|${(j.title||"").slice(0,24)}`;
+      const seen=new Set(snap.journal.map((j,i)=>keyFor(j,i)));
+      rows.forEach(r=>{if(r&&!seen.has(r.jkey)){const c={...r};delete c.jkey;snap.journal.push(c);}});
+    }
+  }catch{}
+  return JSON.stringify(snap);
+}
+function mergeLifetimeSafe(cur,inc){
+  const m=(inc&&typeof inc==="object"&&!Array.isArray(inc))?{...inc}:{};
+  const a=(cur&&typeof cur==="object"&&!Array.isArray(cur))?cur:{};
+  for(const k in a){
+    const av=a[k],mv=m[k];
+    if(typeof av==="number"){m[k]=Math.max(av,typeof mv==="number"?mv:0);}
+    else if(Array.isArray(av)){m[k]=Array.isArray(mv)?[...new Set([...av,...mv])]:[...av];}
+    else if(av&&typeof av==="object"){m[k]=(mv&&typeof mv==="object"&&!Array.isArray(mv))?{...av,...mv}:{...av};}
+    else if(mv===undefined){m[k]=av;}
+  }
+  m.importsCount=(Number(m.importsCount)||0)+1;
+  return m;
+}
+function restoreFromJsonText(raw){
+  try{
+    const clean=String(raw||"").replace(/^\uFEFF/,"").trim();
+    if(!clean)throw new Error("Empty backup text.");
+    const d=JSON.parse(clean);
+    if(!d||typeof d!=="object"||(!Array.isArray(d.todos)&&!Array.isArray(d.dailies)&&!Array.isArray(d.habits))){
+      throw new Error("Missing quest/habit arrays.");
+    }
+    if(!confirm("Replace everything on this device with this backup?"))return false;
+    if(!Array.isArray(d.todos))d.todos=[];
+    if(!Array.isArray(d.dailies))d.dailies=[];
+    if(!Array.isArray(d.habits))d.habits=[];
+    d.lifetime=mergeLifetimeSafe(state.lifetime,d.lifetime);
+    d.achievementsUnlocked={...(d.achievementsUnlocked||{}),...(state.achievementsUnlocked||{})};
+    d.unlockedTitles=[...new Set([...(Array.isArray(d.unlockedTitles)?d.unlockedTitles:[]),...(Array.isArray(state.unlockedTitles)?state.unlockedTitles:[])])];
+    localStorage.setItem(STORAGE_KEY,JSON.stringify(d));
+    try{
+      if(Array.isArray(d.journal)&&d.journal.length){
+        const req=indexedDB.open("system_journal_db",1);
+        req.onupgradeneeded=()=>{const db=req.result;if(!db.objectStoreNames.contains("entries"))db.createObjectStore("entries",{keyPath:"jkey"});};
+        req.onsuccess=()=>{
+          try{
+            const db=req.result;
+            const tx=db.transaction("entries","readwrite");
+            const st=tx.objectStore("entries");
+            d.journal.forEach((j,i)=>{if(j)st.put({...j,jkey:`${j.date||""}|${j.id||i}|${(j.title||"").slice(0,24)}`});});
+            tx.oncomplete=()=>{db.close();location.reload();};
+            tx.onerror=()=>{db.close();location.reload();};
+          }catch{location.reload();}
+        };
+        req.onerror=()=>location.reload();
+        return true;
+      }
+    }catch{}
+    setBakMsg("Backup restored. Reloading...");
+    location.reload();
+    return true;
+  }catch(err){
+    const msg="That isn't a valid backup from this app.";
+    setBakMsg(msg,true);
+    alert(msg);
+    return false;
+  }
+}
+box.querySelector("#expBtn").onclick=async()=>{
+  try{
+    const json=await buildBackupJson();
+    const fname=`system-backup-${getToday()}.json`;
+    const isNative=!!(window.Capacitor?.isNativePlatform?.()||window.CapNotify?.isNative);
+    const blob=new Blob([json],{type:"application/json"});
+    if(isNative&&navigator.share){
+      try{
+        const file=new File([blob],fname,{type:"application/json"});
+        if(!navigator.canShare||navigator.canShare({files:[file]})){
+          await navigator.share({files:[file],title:"The System Backup"});
+          setBakMsg(`Backup shared (${fname}).`);
+          return;
+        }
+      }catch(se){
+        if(se&&se.name==="AbortError"){setBakMsg("Backup share cancelled.");return;}
+      }
+    }
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement("a");
+    a.href=url;a.download=fname;a.rel="noopener";a.style.display="none";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),5000);
+    setBakMsg(isNative?"Download triggered. If your phone blocked the download, tap Copy JSON instead.":`Saved ${fname}.`);
+  }catch{
+    setBakMsg("Could not create backup file. Try Copy JSON.",true);
+  }
+};
+box.querySelector("#copyBakBtn").onclick=async()=>{
+  try{
+    const json=await buildBackupJson();
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      await navigator.clipboard.writeText(json);
+    }else{
+      const ta=document.createElement("textarea");
+      ta.value=json;ta.style.position="fixed";ta.style.opacity="0";
+      document.body.appendChild(ta);ta.select();document.execCommand("copy");ta.remove();
+    }
+    setBakMsg(`Copied backup JSON (${Math.round(json.length/1024*10)/10} KB) to clipboard.`);
+  }catch{
+    setBakMsg("Copy failed. Please try Save backup.",true);
+  }
+};
 box.querySelector("#impBtn").onclick=()=>f.click();
-f.onchange=async()=>{try{const d=JSON.parse(await f.files[0].text());if(!Array.isArray(d.todos)||!Array.isArray(d.dailies))throw 0;if(confirm("Replace everything on this device with this backup?")){const a=state.lifetime||{},m=d.lifetime||(d.lifetime={});for(const k in a){if(typeof a[k]==="number")m[k]=Math.max(a[k],m[k]||0);else m[k]={...a[k],...m[k]};}m.importsCount=(m.importsCount||0)+1;d.achievementsUnlocked={...d.achievementsUnlocked,...state.achievementsUnlocked};d.unlockedTitles=[...new Set([...(d.unlockedTitles||[]),...(state.unlockedTitles||[])])];localStorage.setItem(STORAGE_KEY,JSON.stringify(d));location.reload();}}catch{alert("That file isn't a backup from this app.");}f.value="";};
+f.onchange=async()=>{
+  try{
+    const file=f.files&&f.files[0];
+    if(!file)return;
+    const text=await file.text();
+    restoreFromJsonText(text);
+  }catch{
+    setBakMsg("Could not read that file.",true);
+    alert("Could not read that file.");
+  }finally{f.value="";}
+};
+box.querySelector("#bakPasteBtn").onclick=()=>{
+  const ta=document.getElementById("bakPasteIn");
+  if(!ta)return;
+  restoreFromJsonText(ta.value);
+};
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");
 })();
 </script>
@@ -12723,7 +12878,7 @@ html[data-theme="astral-nexus"] .rw-sug-box {
   // =========================================================================
   // 1. SEMANTIC VERSIONING (2.1.0) & CHANGELOG
   // =========================================================================
-  window.APP_VERSION = "2.4.2";
+  window.APP_VERSION = "2.4.3";
   window.APP_CHANGELOG = [
     { ver: "2.4.2", date: "2027-01-01", type: "PATCH", notes: "Added individual Show/Hide toggles for Quests, Habits, and Scenarios dots & chips inside Settings → Customize." },
     { ver: "2.4.1", date: "2027-01-01", type: "PATCH", notes: "Fixed blank screen on New/Edit Main Scenario by using body[data-page=user][data-sub=scenario-create] visibility rules; made sticky sub-view headers solid opaque to eliminate text bleed; grouped System Info & Lore modules into clean collapsible sections under Modules & Guides and Version & Changelog." },
