@@ -24,12 +24,11 @@ Miss a daily quest and you may get a **Penalty Quest**: finish one focus session
 
 - **Today, Tasks and Habits:** your daily quests, plus suggestions for when you have free time.
 - **Focus:** timed sessions (15, 25 or 45 minutes) that earn XP.
-- **Gates:** break a big project into steps and clear them.
 - **Providence:** long-term goals with milestones.
 - **Calendar and Journal:** plan your days and record them.
 - **Money:** accounts, transfers, entries and budgets.
 - **Fitness:** workout routines, a routine generator and step logging. General guidance only, not medical advice.
-- **Star Stream:** story-style Scenarios, Stigmas (timed badges) and Fables.
+- **Star Stream:** break big projects into story-style Scenarios with objectives, plus Stigmas (timed badges) and Fables.
 - **Oracle:** an assistant for plans, summaries and recommendations. It works offline with built-in rules, or can connect to a local AI server such as Ollama.
 - **Themes:** Default, Astral Nexus and Constellation, in dark or light.
 
