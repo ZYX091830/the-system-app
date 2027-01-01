@@ -573,6 +573,43 @@
 .dr-add-row2 { display: flex !important; align-items: center !important; gap: 8px !important; flex-wrap: nowrap !important; width: 100% !important; }
 #setPushBody { padding-top: 8px !important; }
 #set-push .sub-sticky-head { margin-bottom: 8px !important; }
+
+/* v2.1.3: Main Scenario compact top bar + floating creation modal */
+.scen-top-bar { display: flex !important; align-items: center !important; justify-content: space-between !important; gap: 12px !important; padding: 12px 14px !important; }
+.scen-new-btn { width: 42px !important; height: 42px !important; min-width: 42px !important; min-height: 42px !important; padding: 0 !important; border-radius: 50% !important; font-size: 22px !important; line-height: 1 !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; flex: 0 0 auto !important; }
+.sc-modal-backdrop { position: fixed; inset: 0; z-index: 9500; background: rgba(0,0,0,0.68); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; padding: 14px; box-sizing: border-box; }
+.sc-modal-sheet { width: 100%; max-width: 520px; max-height: 88vh; overflow-y: auto; -webkit-overflow-scrolling: touch; margin: 0 !important; box-shadow: 0 18px 48px rgba(0,0,0,0.55); border-radius: 14px !important; padding: 14px !important; background: var(--bg-card, var(--k66, #0d1522)) !important; }
+.sc-modal-head { position: sticky; top: -14px; z-index: 2; padding: 4px 0 8px; margin-bottom: 4px; background: var(--bg-card, var(--k66, #0d1522)); border-bottom: 1px solid rgba(255,255,255,0.08); }
+.sc-modal-close { width: 32px !important; height: 32px !important; font-size: 20px !important; line-height: 1 !important; padding: 0 !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; }
+.sc-modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 8px; }
+html[data-theme="constellation-light"] .sc-modal-sheet,
+html[data-theme="constellation-light"] .sc-modal-head { background: var(--bg-card, #fdf8ec) !important; }
+html[data-theme="constellation-light"] .sc-modal-head { border-bottom-color: rgba(0,0,0,0.1); }
+
+/* v2.3.0: Clean Full-Page Scenario Creator */
+#tab-scenario-create { padding: 12px 12px 96px !important; max-width: 640px; margin: 0 auto; border: none !important; box-shadow: none !important; background: transparent !important; }
+#tab-scenario-create .sc-create-view { gap: 12px; }
+#tab-scenario-create .sc-create-topbar { position: sticky; top: 8px; z-index: 5; }
+#tab-scenario-create .sc-create-card { padding: 14px !important; border-radius: 12px !important; margin: 0 !important; }
+
+/* v2.4.1: Fix blank screen on #tab-scenario-create + solid sticky header + crisp System Info & Lore */
+body[data-page="user"][data-sub="scenario-create"] #tab-orv { display: none !important; }
+body[data-page="user"][data-sub="scenario-create"] #tab-scenario-create { display: block !important; visibility: visible !important; opacity: 1 !important; pointer-events: auto !important; }
+body[data-page="user"][data-sub="scenario-create"] #subNav { display: none !important; }
+body[data-page="user"][data-sub="scenario-create"] .sys-status { display: none !important; }
+
+.sub-sticky-head { background: #071019 !important; opacity: 1 !important; z-index: 30 !important; padding-top: 8px !important; padding-bottom: 8px !important; border-bottom: 1px solid rgba(255,255,255,0.08) !important; }
+html[data-theme="constellation-light"] .sub-sticky-head { background: #faf6ea !important; border-bottom-color: rgba(0,0,0,0.1) !important; }
+html[data-theme="constellation-dark"] .sub-sticky-head { background: #0b0e17 !important; }
+html[data-theme="astral-nexus"] .sub-sticky-head { background: #08121f !important; }
+
+.codex-cat-hdr { font-size: 11px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--k4, #f5d061); margin: 16px 2px 8px; padding-bottom: 4px; border-bottom: 1px solid rgba(255,255,255,0.12); }
+.codex-acc { margin: 0 0 8px !important; padding: 11px 13px !important; border-radius: 10px !important; }
+.codex-acc-sum { cursor: pointer; font-weight: 700; color: var(--text-primary); font-size: 13.5px; list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.codex-acc-sum::-webkit-details-marker { display: none; }
+.codex-acc-sum::after { content: "›"; font-size: 18px; line-height: 1; color: var(--text-muted); transition: transform 0.15s ease; }
+details[open] > .codex-acc-sum::after { transform: rotate(90deg); }
+.codex-acc-body { margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.08); font-size: 12.5px; color: var(--text-secondary); line-height: 1.5; }
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#030712">
@@ -1130,6 +1167,7 @@ html[data-theme="astral-nexus"] #ticks{
     <button class="tab-btn" data-tab="journal">Journal</button>
     <button class="tab-btn" data-tab="oracle">Oracle</button>
     <button class="tab-btn" data-tab="goals">Providence</button>
+    <button class="tab-btn" data-tab="calendar">Calendar</button>
     <button class="tab-btn" data-tab="focus">Focus</button>
     <button class="tab-btn" data-tab="gates">Gates</button>
     <button class="tab-btn" data-tab="shop">Rewards</button>
@@ -1189,6 +1227,8 @@ html[data-theme="astral-nexus"] #ticks{
   </section>
 
   <!-- TAB 3: FOCUS TIMER -->
+  <section id="tab-calendar" class="sys-frame tab-panel"><div id="calTabRoot"></div></section>
+  <section id="tab-scenario-create" class="sys-frame tab-panel"><div id="scCreatePageRoot"></div></section>
   <section id="tab-focus" class="sys-frame tab-panel">
     <div class="panel-header">
       <span class="panel-title">Deep Focus Session</span>
@@ -2207,7 +2247,7 @@ function draw(){
   const ul=$("tdList");ul.innerHTML=rows.length?"":'<li class="empty-state">All done. Tap + to add a task.</li>';
   rows.forEach(r=>{const li=document.createElement("li");li.innerHTML=`<button type="button" class="btn-ghost" aria-label="Mark done">☐</button><span>${esc(r.text)}</span><small>${r.label}</small>`;li.querySelector("button").onclick=()=>$(r.list).children[r.i].querySelector(".check-box").click();ul.appendChild(li);});
 }
-$("cal").onclick=e=>{const b=e.target.closest("[data-m]");if(b){off+=+b.dataset.m;draw();}};
+$("cal").onclick=e=>{const b=e.target.closest("[data-m]");if(b){off+=+b.dataset.m;draw();if(typeof window.decorateHomeCalendar==="function")setTimeout(window.decorateHomeCalendar,15);}};
 $("tdAdd").onclick=()=>{document.querySelector('[data-tab="todos"]').click();$("todoInput").focus();};
 const base=render;render=function(){base();draw();};
 document.querySelector('[data-tab="today"]').addEventListener("click",draw);
@@ -4124,12 +4164,15 @@ setCard.innerHTML=`
 <div id="setMenu" class="set-subview on">
   <h3 style="margin:0 0 8px;color:var(--k4,#00f0ff)">// SYSTEM SETTINGS</h3>
   <div class="set-nav-list">
-    <button type="button" class="set-nav-card" data-sv="player"><div><b>Player & Audio</b><small>Rename incarnation and toggle interface sounds</small></div><span class="chev">›</span></button>
-    <button type="button" class="set-nav-card" data-sv="cats"><div><b>Quest Categories</b><small>Create categories and assign stat weights</small></div><span class="chev">›</span></button>
+    <button type="button" class="set-nav-card" data-sv="customize"><div><b>Customize</b><small>Themes, calendar dot colors, player name &amp; display options</small></div><span class="chev">›</span></button>
     <button type="button" class="set-nav-card" data-sv="push"><div><b>Notifications & Push</b><small>Enable background alerts and copy VAPID keys</small></div><span class="chev">›</span></button>
     <button type="button" class="set-nav-card" data-sv="backup"><div><b>Backup & Restore</b><small>Export or restore offline JSON snapshots</small></div><span class="chev">›</span></button>
     <button type="button" class="set-nav-card ss-btn-codex" data-sv="codex"><div><b style="color:#f5d061">System Info & Lore</b><small>Rank thresholds, difficulty weights, economy & Star Stream codex</small></div><span class="chev" style="color:#f5d061">›</span></button>
   </div>
+</div>
+<div id="set-customize" class="set-subview">
+  <div class="sub-sticky-head"><button type="button" class="btn-ghost set-back">← Back</button><span class="panel-title">Customize</span></div>
+  <div id="setCustomizeBody"></div>
 </div>
 <div id="set-player" class="set-subview">
   <div class="sub-sticky-head"><button type="button" class="btn-ghost set-back">← Back</button><span class="panel-title">Player & Audio</span></div>
@@ -5493,7 +5536,8 @@ if(setList && setCard && !document.getElementById("set-themes")){
   const btn=document.createElement("button");
   btn.type="button";btn.className="set-nav-card";btn.dataset.sv="themes";
   btn.innerHTML='<div><b>Visual Themes</b><small>Default, Astral Nexus & Constellation (Dark/Light)</small></div><span class="chev" aria-hidden="true">›</span>';
-  setList.prepend(btn);
+  btn.style.display = "none";
+  setList.appendChild(btn);
 
   const view=document.createElement("div");
   view.id="set-themes";view.className="set-subview";
@@ -7888,13 +7932,59 @@ body[data-page=home] #tab-todos{
   let draftObjs = [{ text:"", done:false, rule:"manual", target:1 }];
   let scenarioSubTab = "main"; // "main" | "sub"
   let editingScenarioId = null;
+  let scenarioModalOpen = false;
+  let scDraftMeta = null;
+
+  function captureScDraftMeta(){
+    const t = document.getElementById("scTitle");
+    if(!t) return;
+    scDraftMeta = {
+      title: t.value || "",
+      desc: document.getElementById("scDesc")?.value || "",
+      diff: document.getElementById("scDiff")?.value || "Normal",
+      timeLimitDays: document.getElementById("scDurationDays")?.value || "",
+      startDate: document.getElementById("scStartDate")?.value || "",
+      startTime: document.getElementById("scStartTime")?.value || "",
+      due: document.getElementById("scDue")?.value || "",
+      dueTime: document.getElementById("scDueTime")?.value || ""
+    };
+  }
+  function showScenarioCreateTab(show){
+    const page = document.getElementById("tab-scenario-create");
+    const orv = document.getElementById("tab-orv");
+    if(!page) return;
+    if(show){
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+      if(orv) orv.classList.remove("active");
+      page.classList.add("active");
+      document.body.dataset.page = "user";
+      document.body.dataset.sub = "scenario-create";
+      setTimeout(() => window.scrollTo({ top:0, behavior:"auto" }), 10);
+    } else {
+      page.classList.remove("active");
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+      if(orv) orv.classList.add("active");
+      document.body.dataset.page = "user";
+      document.body.dataset.sub = "orv";
+      const scSub = document.querySelector('#orvSubtabs button[data-p="scenarios"]');
+      if(scSub && !scSub.classList.contains("on")) scSub.click();
+    }
+  }
+  function closeScenarioModal(){
+    scenarioModalOpen = false;
+    editingScenarioId = null;
+    scDraftMeta = null;
+    draftObjs = [{ text:"", done:false, rule:"manual", target:1 }];
+    showScenarioCreateTab(false);
+    renderUnifiedScenariosPane();
+  }
 
   function renderUnifiedScenariosPane(){
     const pane = document.getElementById("orvPane");
     if(!pane) return;
-    // Only render when Star Stream's Scenarios tab is active
+    // Only render when Star Stream's Scenarios tab is active (or while creating/editing on full page)
     const activeTab = document.querySelector('.orv-subtabs button.on');
-    if(activeTab && (activeTab.dataset.p || activeTab.dataset.pane) !== "scenarios") return;
+    if(!scenarioModalOpen && !editingScenarioId && activeTab && (activeTab.dataset.p || activeTab.dataset.pane) !== "scenarios") return;
 
     evaluateScenarios();
     const today = localDateStr(new Date());
@@ -7955,49 +8045,82 @@ body[data-page=home] #tab-todos{
       <button type="button" role="tab" aria-selected="${scenarioSubTab==="sub"}" class="scen-seg-btn${scenarioSubTab==="sub"?" on":""}" data-scen-tab="sub">Sub-Scenario <span>${subActives.length}</span></button>
     </div>`;
 
-    const mainFormHtml = `<div class="scen-card main">
-      <div class="scen-head">
-        <h4>${editingSc ? "Edit Main Scenario" : "+ New Main Scenario"}</h4>
-        ${editingSc ? `<button type="button" class="btn-ghost" id="scCancelEditBtn">Cancel Edit</button>` : ""}
+    const _m = scDraftMeta || (editingSc ? {
+      title: editingSc.title || "",
+      desc: editingSc.desc || "",
+      diff: editingSc.difficulty || "Normal",
+      timeLimitDays: editingSc.timeLimitDays ? String(editingSc.timeLimitDays) : "",
+      startDate: editingSc.startDate || today,
+      startTime: editingSc.startTime || "",
+      due: editingSc.due || addDays(today, 7),
+      dueTime: editingSc.dueTime || ""
+    } : {
+      title: "",
+      desc: "",
+      diff: "Normal",
+      timeLimitDays: "",
+      startDate: today,
+      startTime: "",
+      due: addDays(today, 7),
+      dueTime: ""
+    });
+
+    const mainTopBarHtml = `<div class="scen-card main scen-top-bar">
+      <div>
+        <h4 style="margin:0">Main Scenarios</h4>
+        <small style="opacity:.78">${mainActives.length} active · ${hist.length} in history</small>
       </div>
-      <div style="display:flex;flex-direction:column;gap:8px;margin-top:8px">
-        <div class="sc-title-row">
-          <input id="scTitle" class="sys-input" placeholder="Scenario title (e.g., Create Talk Outline)" value="${escHtml(editingSc ? editingSc.title : "")}">
-          <button type="button" class="btn-ghost sc-ai-btn" id="scAiNameBtn" title="Generate ORV-inspired Scenario names">✦ AI Name</button>
-        </div>
-        <div id="scNameSugs" class="scen-name-sugs" aria-live="polite"></div>
-        <input id="scDesc" class="sys-input" placeholder="Description (optional)" value="${escHtml(editingSc ? (editingSc.desc || "") : "")}">
-        <div class="orv-form-row">
-          <select id="scDiff" class="sys-select">
-            <option value="Easy"${(editingSc?editingSc.difficulty:"Normal")==="Easy"?" selected":""}>Easy (+80 XP / +35 G)</option>
-            <option value="Normal"${(editingSc?editingSc.difficulty:"Normal")==="Normal"?" selected":""}>Normal (+180 XP / +80 G)</option>
-            <option value="Hard"${(editingSc?editingSc.difficulty:"Normal")==="Hard"?" selected":""}>Hard (+300 XP / +140 G)</option>
-            <option value="Extreme"${(editingSc?editingSc.difficulty:"Normal")==="Extreme"?" selected":""}>Extreme (+500 XP / +240 G)</option>
-          </select>
-          <input id="scDurationDays" type="number" min="1" step="1" class="sys-input" placeholder="Time Limit (days)" title="Allowed duration in days" value="${escHtml(editingSc && editingSc.timeLimitDays ? String(editingSc.timeLimitDays) : "")}">
-        </div>
-        <div class="sc-sched-grid">
-          <label class="sc-sched-lbl">Start Date<input id="scStartDate" type="date" class="sys-input" value="${escHtml(editingSc && editingSc.startDate ? editingSc.startDate : today)}"></label>
-          <label class="sc-sched-lbl">Start Time (opt.)<input id="scStartTime" type="time" class="sys-input" value="${escHtml(editingSc && editingSc.startTime ? editingSc.startTime : "")}"></label>
-          <label class="sc-sched-lbl">Deadline Date<input id="scDue" type="date" class="sys-input" value="${escHtml(editingSc && editingSc.due ? editingSc.due : addDays(today, 7))}"></label>
-          <label class="sc-sched-lbl">Deadline Time (opt.)<input id="scDueTime" type="time" class="sys-input" value="${escHtml(editingSc && editingSc.dueTime ? editingSc.dueTime : "")}"></label>
-        </div>
-        <div id="scSchedHint" class="sc-sched-hint" aria-live="polite"></div>
-        <div style="font-size:11.5px;font-weight:700;letter-spacing:.06em;margin-top:4px">OBJECTIVES</div>
-        <div id="scDraftObjs" class="obj-checklist">
-          ${draftObjs.map((o, idx) => `<div class="obj-check-row${o.done?" done":""}">
-            <input type="checkbox" class="obj-chk" data-do-done="${idx}" ${o.done?"checked":""} aria-label="Mark objective complete">
-            <textarea rows="1" class="sys-input obj-txt-in obj-wrap-in" data-do-txt="${idx}" placeholder="Write objective…">${escHtml(o.text)}</textarea>
-            ${draftObjs.length > 1 ? `<button type="button" class="obj-move" data-do-up="${idx}" title="Move up" ${idx===0?"disabled":""}>↑</button><button type="button" class="obj-move" data-do-dn="${idx}" title="Move down" ${idx===draftObjs.length-1?"disabled":""}>↓</button>` : ""}
-            <button type="button" class="btn-del obj-del" data-do-rm="${idx}" title="Delete objective" aria-label="Delete objective">×</button>
-          </div>`).join("")}
-        </div>
-        <button type="button" class="obj-add-inline" id="scAddObjRow">+ Add Objective</button>
-        <div class="orv-actions">
-          <button type="button" class="btn-primary" id="scCreateBtn">${editingSc ? "Save Changes" : "Create Main Scenario"}</button>
-        </div>
-      </div>
+      <button type="button" class="btn-primary scen-new-btn" id="scOpenNewBtn" aria-label="Create new Main Scenario" title="New Main Scenario"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" style="display:block"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
     </div>`;
+
+    const isMainFormView = (scenarioSubTab === "main" && (scenarioModalOpen || !!editingSc));
+    const mainModalHtml = isMainFormView ? `
+      <div class="sc-create-view" id="scCreateView">
+        <div class="sc-create-topbar">
+          <button type="button" class="btn-ghost sc-back-btn" id="scCancelEditBtn">← Back</button>
+          <span class="sc-create-title">${editingSc ? "Edit Main Scenario" : "New Main Scenario"}</span>
+        </div>
+        <div class="scen-card main sc-create-card">
+          <div style="display:flex;flex-direction:column;gap:8px;margin-top:8px">
+            <div class="sc-title-row">
+              <input id="scTitle" class="sys-input" placeholder="Scenario title (e.g., Create Talk Outline)" value="${escHtml(_m.title)}">
+              <button type="button" class="btn-ghost sc-ai-btn" id="scAiNameBtn" title="Generate ORV-inspired Scenario names">✦ AI Name</button>
+            </div>
+            <div id="scNameSugs" class="scen-name-sugs" aria-live="polite"></div>
+            <input id="scDesc" class="sys-input" placeholder="Description (optional)" value="${escHtml(_m.desc)}">
+            <div class="orv-form-row">
+              <select id="scDiff" class="sys-select">
+                <option value="Easy"${_m.diff==="Easy"?" selected":""}>Easy (+80 XP / +35 G)</option>
+                <option value="Normal"${_m.diff==="Normal"?" selected":""}>Normal (+180 XP / +80 G)</option>
+                <option value="Hard"${_m.diff==="Hard"?" selected":""}>Hard (+300 XP / +140 G)</option>
+                <option value="Extreme"${_m.diff==="Extreme"?" selected":""}>Extreme (+500 XP / +240 G)</option>
+              </select>
+              <input id="scDurationDays" type="number" min="1" step="1" class="sys-input" placeholder="Time Limit (days)" title="Allowed duration in days" value="${escHtml(_m.timeLimitDays)}">
+            </div>
+            <div class="sc-sched-grid">
+              <label class="sc-sched-lbl">Start Date<input id="scStartDate" type="date" class="sys-input" value="${escHtml(_m.startDate)}"></label>
+              <label class="sc-sched-lbl">Start Time (opt.)<input id="scStartTime" type="time" class="sys-input" value="${escHtml(_m.startTime)}"></label>
+              <label class="sc-sched-lbl">Deadline Date<input id="scDue" type="date" class="sys-input" value="${escHtml(_m.due)}"></label>
+              <label class="sc-sched-lbl">Deadline Time (opt.)<input id="scDueTime" type="time" class="sys-input" value="${escHtml(_m.dueTime)}"></label>
+            </div>
+            <div id="scSchedHint" class="sc-sched-hint" aria-live="polite"></div>
+            <div style="font-size:11.5px;font-weight:700;letter-spacing:.06em;margin-top:4px">OBJECTIVES</div>
+            <div id="scDraftObjs" class="obj-checklist">
+              ${draftObjs.map((o, idx) => `<div class="obj-check-row${o.done?" done":""}">
+                <input type="checkbox" class="obj-chk" data-do-done="${idx}" ${o.done?"checked":""} aria-label="Mark objective complete">
+                <textarea rows="1" class="sys-input obj-txt-in obj-wrap-in" data-do-txt="${idx}" placeholder="Write objective…">${escHtml(o.text)}</textarea>
+                ${draftObjs.length > 1 ? `<button type="button" class="obj-move" data-do-up="${idx}" title="Move up" ${idx===0?"disabled":""}>↑</button><button type="button" class="obj-move" data-do-dn="${idx}" title="Move down" ${idx===draftObjs.length-1?"disabled":""}>↓</button>` : ""}
+                <button type="button" class="btn-del obj-del" data-do-rm="${idx}" title="Delete objective" aria-label="Delete objective">×</button>
+              </div>`).join("")}
+            </div>
+            <button type="button" class="obj-add-inline" id="scAddObjRow">+ Add Objective</button>
+            <div class="orv-actions sc-modal-actions">
+              <button type="button" class="btn-ghost" id="scModalCancelBtn">Cancel</button>
+              <button type="button" class="btn-primary" id="scCreateBtn">${editingSc ? "Save Changes" : "Create Main Scenario"}</button>
+            </div>
+          </div>
+        </div>
+      </div>` : "";
 
     const subHeaderHtml = `<div class="scen-card sub">
       <div class="scen-head">
@@ -8009,13 +8132,21 @@ body[data-page=home] #tab-todos{
       </div>
     </div>`;
 
-    pane.innerHTML = `
-      ${segBar}
-      ${scenarioSubTab === "main" ? mainFormHtml : subHeaderHtml}
-      ${actives.length ? actives.map(cardHtml).join("") : `<div class="orv-card"><p>${scenarioSubTab==="main" ? "No active Main Scenarios yet. Create one above." : "No active Sub-Scenarios. Tap + Generate Sub-Scenario above."}</p></div>`}
-      ${hist.length ? `<div class="scen-card"><div class="scen-hist-head"><h4>Scenario History</h4><button type="button" class="btn-ghost sc-hist-clear" id="scHistClearAll">Clear all</button></div>${hist.map((h, hi) => `<div class="scen-hist-item"><div class="scen-hist-txt"><b>${escHtml(h.title)}</b> · <span style="text-transform:uppercase">${escHtml(h.status)}</span> · ${escHtml(h.date||"")} (+${h.xp||0} XP / +${h.gold||0} G)</div><button type="button" class="btn-del" data-sch-del="${hi}" title="Remove from history" aria-label="Remove history entry">×</button></div>`).join("")}</div>` : ""}
-    `;
+    const _pageRoot = document.getElementById("scCreatePageRoot");
+    if (isMainFormView && _pageRoot) {
+      _pageRoot.innerHTML = mainModalHtml;
+      showScenarioCreateTab(true);
+    } else {
+      if (_pageRoot) _pageRoot.innerHTML = "";
+      pane.innerHTML = `
+        ${segBar}
+        ${scenarioSubTab === "main" ? mainTopBarHtml : subHeaderHtml}
+        ${actives.length ? actives.map(cardHtml).join("") : `<div class="orv-card"><p>${scenarioSubTab==="main" ? "No active Main Scenarios yet. Tap + above to create one." : "No active Sub-Scenarios. Tap + Generate Sub-Scenario above."}</p></div>`}
+        ${hist.length ? `<div class="scen-card"><div class="scen-hist-head"><h4>Scenario History</h4><button type="button" class="btn-ghost sc-hist-clear" id="scHistClearAll">Clear all</button></div>${hist.map((h, hi) => `<div class="scen-hist-item"><div class="scen-hist-txt"><b>${escHtml(h.title)}</b> · <span style="text-transform:uppercase">${escHtml(h.status)}</span> · ${escHtml(h.date||"")} (+${h.xp||0} XP / +${h.gold||0} G)</div><button type="button" class="btn-del" data-sch-del="${hi}" title="Remove from history" aria-label="Remove history entry">×</button></div>`).join("")}</div>` : ""}
+      `;
+    }
 
+    const formScope = document.getElementById("scCreatePageRoot")?.querySelector("#scCreateView") || pane;
     // Segmented tab switching
     pane.querySelectorAll("[data-scen-tab]").forEach(btn => btn.onclick = () => {
       scenarioSubTab = btn.dataset.scenTab === "sub" ? "sub" : "main";
@@ -8030,21 +8161,22 @@ body[data-page=home] #tab-todos{
     });
 
     // Sync draft checklist inputs (with auto-focus on newly added row)
-    pane.querySelectorAll("[data-do-txt]").forEach(el => el.oninput = () => { draftObjs[+el.dataset.doTxt].text = el.value; });
-    pane.querySelectorAll("[data-do-done]").forEach(el => el.onchange = () => { draftObjs[+el.dataset.doDone].done = el.checked; });
-    pane.querySelectorAll("[data-do-up]").forEach(el => el.onclick = () => {
-      const i = +el.dataset.doUp; if(i > 0){ [draftObjs[i-1], draftObjs[i]] = [draftObjs[i], draftObjs[i-1]]; renderUnifiedScenariosPane(); }
+    formScope.querySelectorAll("[data-do-txt]").forEach(el => el.oninput = () => { draftObjs[+el.dataset.doTxt].text = el.value; });
+    formScope.querySelectorAll("[data-do-done]").forEach(el => el.onchange = () => { draftObjs[+el.dataset.doDone].done = el.checked; });
+    formScope.querySelectorAll("[data-do-up]").forEach(el => el.onclick = () => {
+      const i = +el.dataset.doUp; if(i > 0){ [draftObjs[i-1], draftObjs[i]] = [draftObjs[i], draftObjs[i-1]]; captureScDraftMeta(); renderUnifiedScenariosPane(); }
     });
-    pane.querySelectorAll("[data-do-dn]").forEach(el => el.onclick = () => {
-      const i = +el.dataset.doDn; if(i < draftObjs.length - 1){ [draftObjs[i+1], draftObjs[i]] = [draftObjs[i], draftObjs[i+1]]; renderUnifiedScenariosPane(); }
+    formScope.querySelectorAll("[data-do-dn]").forEach(el => el.onclick = () => {
+      const i = +el.dataset.doDn; if(i < draftObjs.length - 1){ [draftObjs[i+1], draftObjs[i]] = [draftObjs[i], draftObjs[i+1]]; captureScDraftMeta(); renderUnifiedScenariosPane(); }
     });
-    pane.querySelectorAll("[data-do-rm]").forEach(el => el.onclick = () => {
-      if(draftObjs.length > 1){ draftObjs.splice(+el.dataset.doRm, 1); renderUnifiedScenariosPane(); }
-      else { draftObjs[0] = { text:"", done:false, rule:"manual", target:1 }; renderUnifiedScenariosPane(); }
+    formScope.querySelectorAll("[data-do-rm]").forEach(el => el.onclick = () => {
+      if(draftObjs.length > 1){ draftObjs.splice(+el.dataset.doRm, 1); captureScDraftMeta(); renderUnifiedScenariosPane(); }
+      else { draftObjs[0] = { text:"", done:false, rule:"manual", target:1 }; captureScDraftMeta(); renderUnifiedScenariosPane(); }
     });
 
     const _addObjBtn = document.getElementById("scAddObjRow");
     if(_addObjBtn) _addObjBtn.onclick = () => {
+      captureScDraftMeta();
       draftObjs.push({ text:"", done:false, rule:"manual", target:1 });
       renderUnifiedScenariosPane();
       setTimeout(() => {
@@ -8053,12 +8185,20 @@ body[data-page=home] #tab-todos{
         if(last) last.focus();
       }, 25);
     };
-    const _cancelEditBtn = document.getElementById("scCancelEditBtn");
-    if(_cancelEditBtn) _cancelEditBtn.onclick = () => {
+    const _openNewBtn = document.getElementById("scOpenNewBtn");
+    if(_openNewBtn) _openNewBtn.onclick = () => {
       editingScenarioId = null;
+      scDraftMeta = null;
       draftObjs = [{ text:"", done:false, rule:"manual", target:1 }];
+      scenarioModalOpen = true;
       renderUnifiedScenariosPane();
+      setTimeout(() => document.getElementById("scTitle")?.focus(), 40);
     };
+    const _cancelEditBtn = document.getElementById("scCancelEditBtn");
+    if(_cancelEditBtn) _cancelEditBtn.onclick = closeScenarioModal;
+    const _modalCancelBtn = document.getElementById("scModalCancelBtn");
+    if(_modalCancelBtn) _modalCancelBtn.onclick = closeScenarioModal;
+    /* Dedicated full-page view uses ← Back / Cancel */
     const _genSubBtn = document.getElementById("scGenSubBtn");
     if(_genSubBtn) _genSubBtn.onclick = () => { generateSubScenario(); renderUnifiedScenariosPane(); renderActiveScenariosHome(); };
 
@@ -8067,12 +8207,13 @@ body[data-page=home] #tab-todos{
       if(!sc) return;
       scenarioSubTab = "main";
       editingScenarioId = sc.id;
+      scDraftMeta = null;
+      scenarioModalOpen = true;
       draftObjs = (sc.objectives && sc.objectives.length)
         ? sc.objectives.map(o => ({ id:o.id, text:o.text||"", done:!!o.done, rule:o.rule||"manual", target:o.target||1, baseline:o.baseline||0, progress:o.progress||0, completedAt:o.completedAt||null }))
         : [{ text:"", done:false, rule:"manual", target:1 }];
       renderUnifiedScenariosPane();
-      const t = document.getElementById("scTitle");
-      if(t) t.scrollIntoView({ behavior:"smooth", block:"center" });
+      setTimeout(() => document.getElementById("scTitle")?.focus(), 40);
     });
 
     const _createBtn = document.getElementById("scCreateBtn");
@@ -8146,8 +8287,13 @@ body[data-page=home] #tab-todos{
         };
         state.scenarios.unshift(sc);
       }
+      scenarioModalOpen = false;
+      editingScenarioId = null;
+      scDraftMeta = null;
       draftObjs = [{ text:"", done:false, rule:"manual", target:1 }];
       saveState();
+      if(typeof window.syncCapWarnings === "function") setTimeout(window.syncCapWarnings, 80);
+      showScenarioCreateTab(false);
       renderUnifiedScenariosPane();
       renderActiveScenariosHome();
     };
@@ -8296,6 +8442,12 @@ body[data-page=home] #tab-todos{
       window._focusScenarioId = null;
     }
   }
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && (scenarioModalOpen || editingScenarioId)) {
+      closeScenarioModal();
+    }
+  });
   window.renderUnifiedScenariosPane = renderUnifiedScenariosPane;
 
   // Intercept Scenarios sub-tab click inside Star Stream so it always renders the unified UI
@@ -12571,8 +12723,14 @@ html[data-theme="astral-nexus"] .rw-sug-box {
   // =========================================================================
   // 1. SEMANTIC VERSIONING (2.1.0) & CHANGELOG
   // =========================================================================
-  window.APP_VERSION = "2.1.2";
+  window.APP_VERSION = "2.4.2";
   window.APP_CHANGELOG = [
+    { ver: "2.4.2", date: "2027-01-01", type: "PATCH", notes: "Added individual Show/Hide toggles for Quests, Habits, and Scenarios dots & chips inside Settings → Customize." },
+    { ver: "2.4.1", date: "2027-01-01", type: "PATCH", notes: "Fixed blank screen on New/Edit Main Scenario by using body[data-page=user][data-sub=scenario-create] visibility rules; made sticky sub-view headers solid opaque to eliminate text bleed; grouped System Info & Lore modules into clean collapsible sections under Modules & Guides and Version & Changelog." },
+    { ver: "2.4.0", date: "2027-01-01", type: "MINOR", notes: "Fixed Main Scenario + button by properly switching between #tab-orv and #tab-scenario-create; removed duplicate Settings cards so Player & Audio, Quest Categories, Visual Themes, and Calendar Colors live exclusively inside Settings → Customize; daily Habits and recurring Quests now show dots daily across the visible calendar month; added lossless IndexedDB Journal backup with 1-tap Export Journal." },
+    { ver: "2.3.0", date: "2027-01-01", type: "MINOR", notes: "Moved Main Scenario creator to a clean top-level full-page tab outside the Star Stream box; replaced Unicode plus with dead-center SVG icons; made Home calendar month title clickable to open Calendar; enabled continuous start-to-end dots & chips for Scenarios, Quests & Habits; created dedicated Settings → Customize section containing Calendar Colors and appearance shortcuts." },
+    { ver: "2.2.0", date: "2027-01-01", type: "MINOR", notes: "Replaced Main Scenario floating modal with a dedicated full-view Create/Edit page (← Back header, zero clipping); added Google Calendar-style Calendar tab inside the Menu Ball with Day Agenda, quick-add & Upcoming 14-day view; added colored category dots & legend to the Home calendar; added customizable Calendar Colors in Settings." },
+    { ver: "2.1.3", date: "2027-01-01", type: "PATCH", notes: "Moved Main Scenario creation into a floating pop-up modal opened by a compact ＋ button so the Main Scenario tab cleanly shows Active Scenarios and History; preserves draft inputs when adding objectives; auto-closes and re-syncs Android deadline warnings on save." },
     { ver: "2.1.2", date: "2027-01-01", type: "PATCH", notes: "Fixed clipped AM/PM time inputs and placeholder text in Daily Input Reminders; replaced raw target IDs (e.g. todos → Quests); added native Android notification detection, Test Alert button, and instant alarm re-sync; hid browser-only Web Push / VAPID prompt inside APK." },
     { ver: "2.1.1", date: "2027-01-01", type: "PATCH", notes: "Fixed oversized input boxes in Pomodoro Settings, Fitness steps, and Scenario scheduling; pinned Title rarity badges cleanly top-right on long names; upgraded ORV AI Scenario naming with expanded thematic banks, topic weaving, and anti-repeat memory." },
     { ver: "2.1.0", date: "2027-01-01", type: "MINOR", notes: "Added Pomodoro timer mode in Focus, customizable Daily Input Reminders, Scenario Start Time & Time Limit (days), profile-based Reward suggestions, compact Providence Archive, distinct theme-adaptive Star Stream buttons, expanded System Info & Lore documentation, and Semantic Versioning." },
@@ -12581,7 +12739,7 @@ html[data-theme="astral-nexus"] .rw-sug-box {
   ];
 
   if (window.SystemLog && typeof window.SystemLog.add === "function") {
-    window.SystemLog.add("Version", "Updated application to v2.1.2 (Notifications & Push polish, native Android reminder sync, Test Alert button).", "ver_2_1_2");
+    window.SystemLog.add("Version", "Updated application to v2.4.2 (Individual Calendar dot & chip visibility toggles).", "ver_2_4_2");
   }
 
   // Show version badge in Settings header
@@ -13187,10 +13345,11 @@ html[data-theme="astral-nexus"] .rw-sug-box {
   function mountUpdatedCodexDocs() {
     const codex = document.getElementById("set-codex");
     if (!codex || document.getElementById("codexV210Block")) return;
-    const mk = (id, title, body) => `<details class="codex-block" id="${id}" open style="margin-top:10px"><summary style="cursor:pointer;font-weight:700;color:var(--text-primary);margin-bottom:6px">${title}</summary>${body}</details>`;
+    const mk = (id, title, body) => `<details class="codex-block codex-acc" id="${id}"><summary class="codex-acc-sum">${title}</summary><div class="codex-acc-body">${body}</div></details>`;
     const wrap = document.createElement("div");
     wrap.id = "codexV210Block";
     wrap.innerHTML =
+      `<div class="codex-cat-hdr">Modules &amp; Guides</div>` +
       mk("cxProv", "Providence (Personal Goals)",
         "<p><b>What it is:</b> A higher-level personal goal system separate from Scenarios, Objectives, and Quests.</p>" +
         "<p><b>How it works:</b> Goals store a title, description, desired outcome, optional deadline, priority, and status (Not Started, In Progress, Completed, Abandoned). Progress combines unique milestones and currently existing linked activities without duplicate counting.</p>" +
@@ -13207,6 +13366,7 @@ html[data-theme="astral-nexus"] .rw-sug-box {
       mk("cxWalletSteps", "Wallet, Steps & Rewards Store",
         "<p><b>Wallet & Steps:</b> Tracks accounts, transfers, income/expenses, and your daily step goal.</p>" +
         "<p><b>Rewards Store:</b> Spend earned Gold on custom rewards. Expand <b>Suggested Rewards from Your Profile</b> for optional, budget-aware ideas drawn only from your saved Player Profile.</p>") +
+      `<div class="codex-cat-hdr">Version &amp; Changelog</div>` +
       mk("cxVer", `System Version & Changelog (v${window.APP_VERSION})`,
         window.APP_CHANGELOG.map(c => `<p><b>v${escS(c.ver)}</b> (${escS(c.date)} · ${escS(c.type)}): ${escS(c.notes)}</p>`).join(""));
     codex.appendChild(wrap);
@@ -13243,6 +13403,695 @@ html[data-theme="astral-nexus"] .rw-sug-box {
 })();
 </script>
 
-  <script src="capacitor-notify-bridge.js"></script>
+  
+<style>
+/* v2.2.0: Dedicated Full-View Scenario Creation */
+.sc-create-view { display: flex; flex-direction: column; gap: 10px; padding-bottom: 18px; }
+.sc-create-topbar { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border: 1px solid var(--cyan-dim, rgba(212,175,55,0.3)); border-radius: 10px; background: var(--bg-card, rgba(12,20,34,0.9)); }
+.sc-back-btn { flex: 0 0 auto; min-height: 36px; padding: 6px 12px !important; font-size: 13px !important; font-weight: 700; }
+.sc-create-title { font-size: 15px; font-weight: 700; color: var(--text-primary); letter-spacing: 0.02em; }
+.sc-create-card { margin: 0 !important; }
+
+/* v2.2.0: Home Calendar Colored Dots */
+#cal span { position: relative; padding-bottom: 8px; }
+.cal-cat-dots { display: flex; align-items: center; justify-content: center; gap: 3px; position: absolute; bottom: 3px; left: 0; right: 0; pointer-events: none; }
+.cal-cat-dot { width: 6px; height: 6px; border-radius: 50%; flex: 0 0 auto; box-shadow: 0 0 4px rgba(0,0,0,0.45); }
+.home-cal-legend { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px; margin: 8px 0 2px; font-size: 11px; color: var(--text-muted); }
+.home-cal-legend span { display: inline-flex; align-items: center; gap: 5px; }
+.home-cal-legend i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+
+/* v2.2.0: Full Google-Calendar-style Menu Ball Calendar Tab */
+#tab-calendar .gcal-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+#tab-calendar .gcal-title { font-size: 17px; font-weight: 800; color: var(--text-primary); letter-spacing: 0.02em; flex: 1 1 auto; min-width: 120px; }
+#tab-calendar .gcal-nav { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; }
+#tab-calendar .gcal-nav button { min-height: 36px; padding: 4px 10px; font-size: 14px; }
+#tab-calendar .gcal-add-btn { width: 38px !important; height: 38px !important; min-width: 38px !important; padding: 0 !important; border-radius: 50% !important; font-size: 20px !important; line-height: 1 !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; }
+#tab-calendar .gcal-dow { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); text-align: center; font-size: 11px; font-weight: 700; color: var(--text-muted); padding: 4px 0 6px; }
+#tab-calendar .gcal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); border-top: 1px solid rgba(255,255,255,0.1); border-left: 1px solid rgba(255,255,255,0.1); border-radius: 10px; overflow: hidden; }
+html[data-theme="constellation-light"] #tab-calendar .gcal-grid { border-color: rgba(0,0,0,0.12); }
+#tab-calendar .gcal-cell { min-height: 68px; padding: 3px 2px; border-right: 1px solid rgba(255,255,255,0.08); border-bottom: 1px solid rgba(255,255,255,0.08); background: rgba(0,0,0,0.14); display: flex; flex-direction: column; gap: 2px; cursor: pointer; text-align: left; min-width: 0; overflow: hidden; }
+html[data-theme="constellation-light"] #tab-calendar .gcal-cell { background: rgba(255,255,255,0.55); border-color: rgba(0,0,0,0.08); }
+#tab-calendar .gcal-cell.is-out { opacity: 0.4; }
+#tab-calendar .gcal-cell.is-sel { outline: 2px solid var(--cyan-bright, #d4af37); outline-offset: -2px; background: rgba(212,175,55,0.12); }
+#tab-calendar .gcal-num { font-size: 11px; font-weight: 700; color: var(--text-primary); align-self: center; width: 20px; height: 20px; line-height: 20px; text-align: center; border-radius: 50%; }
+#tab-calendar .gcal-cell.is-today .gcal-num { background: var(--cyan-bright, #d4af37); color: #0a101d; font-weight: 800; }
+#tab-calendar .gcal-chip { font-size: 9.5px; line-height: 1.25; font-weight: 700; padding: 1px 3px; border-radius: 4px; color: #071019; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+#tab-calendar .gcal-more { font-size: 9px; color: var(--text-muted); text-align: center; font-weight: 700; }
+#tab-calendar .gcal-panel { margin-top: 12px; padding: 12px; border-radius: 10px; border: 1px solid var(--cyan-dim, rgba(212,175,55,0.28)); background: var(--bg-card, rgba(12,20,34,0.6)); display: flex; flex-direction: column; gap: 8px; }
+#tab-calendar .gcal-panel-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+#tab-calendar .gcal-item { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 8px; background: rgba(255,255,255,0.04); border-left: 4px solid #38bdf8; }
+html[data-theme="constellation-light"] #tab-calendar .gcal-item { background: rgba(0,0,0,0.04); }
+#tab-calendar .gcal-item-body { flex: 1 1 auto; min-width: 0; }
+#tab-calendar .gcal-item-body b { display: block; font-size: 13px; color: var(--text-primary); overflow-wrap: break-word; }
+#tab-calendar .gcal-item-body small { font-size: 11px; color: var(--text-muted); }
+#tab-calendar .gcal-item.is-done b { text-decoration: line-through; opacity: 0.6; }
+#tab-calendar .gcal-quick-add { display: flex; gap: 6px; margin-top: 4px; }
+#tab-calendar .gcal-quick-add input { flex: 1 1 auto; min-width: 0; height: 40px; }
+
+/* Settings -> Calendar Colors */
+.cal-colors-card { margin-top: 12px; padding: 12px; border-radius: 10px; border: 1px solid var(--cyan-dim, rgba(212,175,55,0.28)); background: var(--bg-card, rgba(12,20,34,0.55)); display: flex; flex-direction: column; gap: 10px; }
+.cal-color-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.cal-color-row label { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--text-primary); }
+.cal-color-swatch { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
+.cal-color-row input[type="color"] { width: 46px; height: 34px; border: 1px solid var(--cyan-dim, rgba(255,255,255,0.25)); border-radius: 6px; background: transparent; padding: 2px; cursor: pointer; }
+</style>
+<script>
+(() => {
+  const DEFAULT_COLORS = { quests: "#38bdf8", habits: "#34d399", scenarios: "#f5d061" };
+  const escC = s => String(s || "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+  const isoOf = d => {
+    const dt = d instanceof Date ? d : new Date(d);
+    if (isNaN(dt)) return "";
+    return `${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,"0")}-${String(dt.getDate()).padStart(2,"0")}`;
+  };
+  const todayIso = () => isoOf(new Date());
+
+  function getCalColors() {
+    if (!state || typeof state !== "object") return { ...DEFAULT_COLORS };
+    if (!state.calendarColors || typeof state.calendarColors !== "object") {
+      state.calendarColors = { ...DEFAULT_COLORS };
+    }
+    return {
+      quests: state.calendarColors.quests || DEFAULT_COLORS.quests,
+      habits: state.calendarColors.habits || DEFAULT_COLORS.habits,
+      scenarios: state.calendarColors.scenarios || DEFAULT_COLORS.scenarios
+    };
+  }
+
+  function getCalShow() {
+    if (!state || typeof state !== "object") return { quests: true, habits: true, scenarios: true };
+    if (!state.calendarShow || typeof state.calendarShow !== "object") {
+      state.calendarShow = { quests: true, habits: true, scenarios: true };
+    }
+    return {
+      quests: state.calendarShow.quests !== false,
+      habits: state.calendarShow.habits !== false,
+      scenarios: state.calendarShow.scenarios !== false
+    };
+  }
+
+  function contrastText(hex) {
+    const h = String(hex || "").replace("#", "");
+    if (h.length !== 6) return "#071019";
+    const r = parseInt(h.slice(0,2), 16), g = parseInt(h.slice(2,4), 16), b = parseInt(h.slice(4,6), 16);
+    return (r * 0.299 + g * 0.587 + b * 0.114) > 145 ? "#0a101d" : "#f8fafc";
+  }
+
+  function gatherEventsMap() {
+    const map = new Map();
+    const show = getCalShow();
+    const add = (iso, ev) => {
+      if (!iso || !ev || show[ev.kind] === false) return;
+      if (!map.has(iso)) map.set(iso, []);
+      map.get(iso).push(ev);
+    };
+    const tIso = todayIso();
+
+    const expandRange = (startIso, endIso, maxDays = 180) => {
+      const s = startIso ? new Date(startIso + "T00:00:00") : null;
+      const e = endIso ? new Date(endIso + "T00:00:00") : null;
+      if (s && e && !isNaN(s) && !isNaN(e)) {
+        const a = s <= e ? s : e, b = s <= e ? e : s;
+        const out = [], cur = new Date(a);
+        for (let i = 0; i < maxDays && cur <= b; i++) { out.push(isoOf(cur)); cur.setDate(cur.getDate() + 1); }
+        return out;
+      }
+      if (e && !isNaN(e)) return [isoOf(e)];
+      if (s && !isNaN(s)) return [isoOf(s)];
+      return [];
+    };
+
+    // Quests (continuous from startDate -> due if multi-day)
+    (state.todos || []).forEach((t, idx) => {
+      if (!t || !t.due) return;
+      const endIso = String(t.due).length === 10 ? String(t.due) : isoOf(t.due);
+      const startIso = t.startDate ? String(t.startDate).slice(0, 10) : endIso;
+      expandRange(startIso, endIso).forEach(iso => {
+        add(iso, {
+          kind: "quests",
+          label: t.text || "Quest",
+          done: !!t.done,
+          sub: t.done ? "Completed Quest" : (startIso !== endIso ? `Quest (${startIso} → ${endIso})` : "Quest"),
+          todoIdx: idx,
+          time: iso === endIso && String(t.due).includes("T") ? String(t.due).slice(11, 16) : ""
+        });
+      });
+    });
+
+    // Scenarios (continuous from startDate -> deadline due date!)
+    (state.scenarios || []).forEach(s => {
+      if (!s || s.status !== "active") return;
+      const startIso = s.startDate ? String(s.startDate).slice(0, 10) : (s.createdAt ? isoOf(s.createdAt) : "");
+      const endIso = s.due ? String(s.due).slice(0, 10) : startIso;
+      if (!startIso && !endIso) return;
+      const objs = Array.isArray(s.objectives) ? s.objectives : [];
+      const done = objs.length > 0 && objs.every(o => o.done);
+      expandRange(startIso || endIso, endIso || startIso).forEach(iso => {
+        add(iso, {
+          kind: "scenarios",
+          label: s.title || "Scenario",
+          done,
+          sub: (s.type === "sub" ? "Sub-Scenario" : "Main Scenario") + (startIso && endIso && startIso !== endIso ? ` (${startIso} → ${endIso})` : ""),
+          scenId: s.id,
+          time: iso === endIso ? (s.dueTime || "") : ""
+        });
+      });
+    });
+
+    // Determine visible month window so daily/recurring items show continuously across every day of the viewed month
+    const viewY = (typeof calViewDate !== "undefined" && calViewDate) ? calViewDate.getFullYear() : new Date().getFullYear();
+    const viewM = (typeof calViewDate !== "undefined" && calViewDate) ? calViewDate.getMonth() : new Date().getMonth();
+    const moStartIso = isoOf(new Date(viewY, viewM, 1));
+    const moEndIso = isoOf(new Date(viewY, viewM + 1, 0));
+
+    // Also include every day of the Home calendar's currently visible month if different
+    const homeBold = document.querySelector("#cal b");
+    const homeDt = homeBold ? new Date("1 " + homeBold.textContent.trim()) : null;
+    const hStartIso = (homeDt && !isNaN(homeDt)) ? isoOf(new Date(homeDt.getFullYear(), homeDt.getMonth(), 1)) : moStartIso;
+    const hEndIso = (homeDt && !isNaN(homeDt)) ? isoOf(new Date(homeDt.getFullYear(), homeDt.getMonth() + 1, 0)) : moEndIso;
+    const dailyDays = new Set([...expandRange(moStartIso, moEndIso, 35), ...expandRange(hStartIso, hEndIso, 35)]);
+
+    // Recurring daily Habits -> show dot on EVERY day across the visible month(s)
+    (state.dailies || []).forEach((d, idx) => {
+      if (!d) return;
+      if (d.startDate || d.endDate) {
+        const sIso = d.startDate ? String(d.startDate).slice(0, 10) : moStartIso;
+        const eIso = d.endDate ? String(d.endDate).slice(0, 10) : moEndIso;
+        expandRange(sIso, eIso).forEach(iso => {
+          add(iso, {
+            kind: "habits",
+            label: d.text || "Habit",
+            done: iso === tIso ? !!d.done : false,
+            sub: iso === tIso && d.done ? "Completed Habit" : "Daily Habit",
+            dailyIdx: idx,
+            time: ""
+          });
+        });
+      } else {
+        dailyDays.forEach(iso => {
+          add(iso, {
+            kind: "habits",
+            label: d.text || "Habit",
+            done: iso === tIso ? !!d.done : false,
+            sub: iso === tIso && d.done ? "Completed Habit" : "Daily Habit",
+            dailyIdx: idx,
+            time: ""
+          });
+        });
+      }
+    });
+
+    // Recurring Quests (todos flagged repeat/recurring/daily) -> show dot on EVERY day
+    (state.todos || []).forEach((t, idx) => {
+      if (!t || t.done) return;
+      const isRec = !!(t.repeat || t.recur || t.recurring || t.daily || (t.schedule && t.schedule.type && t.schedule.type !== "none"));
+      if (!isRec) return;
+      dailyDays.forEach(iso => {
+        if (t.due && String(t.due).slice(0, 10) === iso) return; // already added above
+        add(iso, {
+          kind: "quests",
+          label: t.text || "Recurring Quest",
+          done: false,
+          sub: "Recurring Quest",
+          todoIdx: idx,
+          time: ""
+        });
+      });
+    });
+
+    return map;
+  }
+
+  // --- Home Calendar Colored Dots Decorator ---
+  function decorateHomeCalendar() {
+    const cal = document.getElementById("cal");
+    if (!cal) return;
+    const bold = cal.querySelector("b");
+    if (!bold) return;
+    bold.style.cursor = "pointer";
+    bold.title = "Open full Calendar";
+    bold.onclick = () => {
+      const mDate = new Date("1 " + bold.textContent.trim());
+      if (!isNaN(mDate)) calViewDate = new Date(mDate.getFullYear(), mDate.getMonth(), 1);
+      document.querySelector('.nav-tabs .tab-btn[data-tab="calendar"]')?.click();
+    };
+    const parsedMonth = new Date("1 " + bold.textContent.trim());
+    if (isNaN(parsedMonth)) return;
+    const y = parsedMonth.getFullYear(), m = parsedMonth.getMonth();
+    const colors = getCalColors();
+    const evMap = gatherEventsMap();
+
+    cal.querySelectorAll("span").forEach(sp => {
+      const day = parseInt(sp.textContent.trim(), 10);
+      if (!Number.isFinite(day) || day < 1 || day > 31) return;
+      // Remove any old dots before adding fresh ones
+      sp.querySelectorAll(".cal-cat-dots").forEach(n => n.remove());
+      const iso = `${y}-${String(m+1).padStart(2,"0")}-${String(day).padStart(2,"0")}`;
+      const evs = evMap.get(iso) || [];
+      if (!evs.length) return;
+      const kinds = [];
+      if (evs.some(e => e.kind === "quests")) kinds.push("quests");
+      if (evs.some(e => e.kind === "habits")) kinds.push("habits");
+      if (evs.some(e => e.kind === "scenarios")) kinds.push("scenarios");
+      if (!kinds.length) return;
+
+      // Remove plain yellow underline so colored dots stand out cleanly
+      sp.classList.remove("due");
+      const wrap = document.createElement("div");
+      wrap.className = "cal-cat-dots";
+      wrap.setAttribute("aria-label", kinds.join(", "));
+      kinds.forEach(k => {
+        const dot = document.createElement("span");
+        dot.className = "cal-cat-dot";
+        dot.style.background = colors[k];
+        dot.style.paddingBottom = "0";
+        dot.style.position = "static";
+        dot.style.aspectRatio = "auto";
+        wrap.appendChild(dot);
+      });
+      sp.appendChild(wrap);
+      sp.style.cursor = "pointer";
+      sp.onclick = () => {
+        calSelIso = iso;
+        calViewDate = new Date(y, m, 1);
+        document.querySelector('.nav-tabs .tab-btn[data-tab="calendar"]')?.click();
+      };
+    });
+
+    // Ensure compact legend right below #cal
+    let leg = document.getElementById("homeCalLegend");
+    if (!leg) {
+      leg = document.createElement("div");
+      leg.id = "homeCalLegend";
+      leg.className = "home-cal-legend";
+      cal.after(leg);
+    }
+    const showL = getCalShow();
+    leg.innerHTML = [
+      showL.quests ? `<span><i style="background:${escC(colors.quests)}"></i>Quests</span>` : "",
+      showL.habits ? `<span><i style="background:${escC(colors.habits)}"></i>Habits</span>` : "",
+      showL.scenarios ? `<span><i style="background:${escC(colors.scenarios)}"></i>Scenarios</span>` : ""
+    ].join("");
+  }
+
+  // --- Full Google-Calendar-style Tab (#tab-calendar) ---
+  let calViewDate = new Date();
+  calViewDate.setDate(1);
+  let calSelIso = todayIso();
+
+  function renderFullCalendarTab() {
+    const root = document.getElementById("calTabRoot");
+    if (!root) return;
+    const colors = getCalColors();
+    const evMap = gatherEventsMap();
+    const tIso = todayIso();
+    const y = calViewDate.getFullYear(), m = calViewDate.getMonth();
+    const firstDow = new Date(y, m, 1).getDay();
+    const daysInMo = new Date(y, m + 1, 0).getDate();
+    const prevMoDays = new Date(y, m, 0).getDate();
+    const totalCells = Math.ceil((firstDow + daysInMo) / 7) * 7;
+
+    let cellsHtml = "";
+    for (let i = 0; i < totalCells; i++) {
+      let cy = y, cm = m, cd = i - firstDow + 1, isOut = false;
+      if (cd < 1) { cm = m - 1; if (cm < 0) { cm = 11; cy--; } cd = prevMoDays + cd; isOut = true; }
+      else if (cd > daysInMo) { cm = m + 1; if (cm > 11) { cm = 0; cy++; } cd = cd - daysInMo; isOut = true; }
+      const iso = `${cy}-${String(cm+1).padStart(2,"0")}-${String(cd).padStart(2,"0")}`;
+      const evs = evMap.get(iso) || [];
+      const shown = evs.slice(0, 2);
+      const extra = evs.length - shown.length;
+      const cls = ["gcal-cell"];
+      if (isOut) cls.push("is-out");
+      if (iso === tIso) cls.push("is-today");
+      if (iso === calSelIso) cls.push("is-sel");
+      cellsHtml += `
+        <button type="button" class="${cls.join(" ")}" data-cal-iso="${iso}">
+          <span class="gcal-num">${cd}</span>
+          ${shown.map(e => `<span class="gcal-chip" style="background:${escC(colors[e.kind])};color:${contrastText(colors[e.kind])}">${escC(e.label)}</span>`).join("")}
+          ${extra > 0 ? `<span class="gcal-more">+${extra} more</span>` : ""}
+        </button>`;
+    }
+
+    const selDateObj = new Date(calSelIso + "T00:00:00");
+    const selLabel = isNaN(selDateObj) ? calSelIso : selDateObj.toLocaleDateString("en", { weekday:"long", month:"short", day:"numeric" });
+    const selEvs = evMap.get(calSelIso) || [];
+
+    // Upcoming next 14 days (Quests & Scenarios, excluding past)
+    const upcoming = [];
+    for (let dOff = 0; dOff <= 14; dOff++) {
+      const dt = new Date();
+      dt.setDate(dt.getDate() + dOff);
+      const iso = isoOf(dt);
+      const evs = (evMap.get(iso) || []).filter(e => !e.done && (dOff === 0 || e.kind !== "habits"));
+      evs.forEach(e => upcoming.push({ iso, label: e.label, kind: e.kind, sub: e.sub, dayLbl: dOff === 0 ? "Today" : dOff === 1 ? "Tomorrow" : dt.toLocaleDateString("en", { weekday:"short", month:"short", day:"numeric" }) }));
+    }
+
+    root.innerHTML = `
+      <div class="gcal-head">
+        <span class="gcal-title">${calViewDate.toLocaleDateString("en", { month:"long", year:"numeric" })}</span>
+        <div class="gcal-nav">
+          <button type="button" class="btn-ghost" id="gcalPrev" aria-label="Previous month">‹</button>
+          <button type="button" class="btn-ghost" id="gcalToday">Today</button>
+          <button type="button" class="btn-ghost" id="gcalNext" aria-label="Next month">›</button>
+          <button type="button" class="btn-primary gcal-add-btn" id="gcalFocusAdd" aria-label="Add task on selected date"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" style="display:block"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
+        </div>
+      </div>
+      <div class="home-cal-legend" style="margin:0 0 8px">
+        ${(() => { const sh = getCalShow(); return [
+          sh.quests ? `<span><i style="background:${escC(colors.quests)}"></i>Quests</span>` : "",
+          sh.habits ? `<span><i style="background:${escC(colors.habits)}"></i>Habits</span>` : "",
+          sh.scenarios ? `<span><i style="background:${escC(colors.scenarios)}"></i>Scenarios</span>` : ""
+        ].join(""); })()}
+      </div>
+      <div class="gcal-dow"><span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span></div>
+      <div class="gcal-grid">${cellsHtml}</div>
+
+      <div class="gcal-panel">
+        <div class="gcal-panel-head">
+          <strong style="font-size:14px;color:var(--text-primary)">${escC(selLabel)}</strong>
+          <small style="color:var(--text-muted)">${selEvs.length} item${selEvs.length===1?"":"s"}</small>
+        </div>
+        ${selEvs.length ? selEvs.map(e => `
+          <div class="gcal-item${e.done?" is-done":""}" style="border-left-color:${escC(colors[e.kind])}">
+            <div class="gcal-item-body">
+              <b>${escC(e.label)}</b>
+              <small>${escC(e.sub)}${e.time ? " · " + escC(e.time) : ""}</small>
+            </div>
+            ${e.kind === "quests" ? `<button type="button" class="btn-ghost pv-mini-btn" data-gcal-todo="${e.todoIdx}">${e.done?"Undo":"Done"}</button>` : ""}
+            ${e.kind === "habits" ? `<button type="button" class="btn-ghost pv-mini-btn" data-gcal-daily="${e.dailyIdx}">${e.done?"Undo":"Done"}</button>` : ""}
+            ${e.kind === "scenarios" ? `<button type="button" class="btn-ghost pv-mini-btn" data-gcal-scen="1">Open</button>` : ""}
+          </div>
+        `).join("") : `<div style="font-size:12.5px;color:var(--text-muted);padding:4px 0">Nothing scheduled on this date yet.</div>`}
+        <form id="gcalAddForm" class="gcal-quick-add">
+          <input id="gcalAddText" class="sys-input" placeholder="Add quest for ${escC(calSelIso)}..." required>
+          <button type="submit" class="btn-primary pv-mini-btn">Add</button>
+        </form>
+      </div>
+
+      <div class="gcal-panel">
+        <div class="gcal-panel-head">
+          <strong style="font-size:14px;color:var(--text-primary)">Upcoming (Next 14 Days)</strong>
+          <small style="color:var(--text-muted)">${upcoming.length} upcoming</small>
+        </div>
+        ${upcoming.length ? upcoming.slice(0, 14).map(u => `
+          <div class="gcal-item" style="border-left-color:${escC(colors[u.kind])}">
+            <div class="gcal-item-body">
+              <b>${escC(u.label)}</b>
+              <small>${escC(u.dayLbl)} · ${escC(u.sub)}</small>
+            </div>
+          </div>
+        `).join("") : `<div style="font-size:12.5px;color:var(--text-muted)">No upcoming tasks or deadlines in the next 14 days.</div>`}
+      </div>
+    `;
+
+    root.querySelector("#gcalPrev").onclick = () => { calViewDate = new Date(y, m - 1, 1); renderFullCalendarTab(); };
+    root.querySelector("#gcalNext").onclick = () => { calViewDate = new Date(y, m + 1, 1); renderFullCalendarTab(); };
+    root.querySelector("#gcalToday").onclick = () => { calSelIso = todayIso(); const n = new Date(); calViewDate = new Date(n.getFullYear(), n.getMonth(), 1); renderFullCalendarTab(); };
+    root.querySelector("#gcalFocusAdd").onclick = () => {
+      const inp = root.querySelector("#gcalAddText");
+      if (inp) { inp.scrollIntoView({ behavior:"smooth", block:"center" }); inp.focus(); }
+    };
+    root.querySelectorAll("[data-cal-iso]").forEach(btn => {
+      btn.onclick = () => {
+        calSelIso = btn.dataset.calIso;
+        const picked = new Date(calSelIso + "T00:00:00");
+        if (!isNaN(picked)) calViewDate = new Date(picked.getFullYear(), picked.getMonth(), 1);
+        renderFullCalendarTab();
+      };
+    });
+    root.querySelectorAll("[data-gcal-todo]").forEach(btn => {
+      btn.onclick = () => {
+        const el = document.querySelectorAll("#todoList .check-box")[+btn.dataset.gcalTodo];
+        if (el) el.click();
+        setTimeout(() => { renderFullCalendarTab(); decorateHomeCalendar(); }, 60);
+      };
+    });
+    root.querySelectorAll("[data-gcal-daily]").forEach(btn => {
+      btn.onclick = () => {
+        const el = document.querySelectorAll("#dailyList .check-box")[+btn.dataset.gcalDaily];
+        if (el) el.click();
+        setTimeout(() => { renderFullCalendarTab(); decorateHomeCalendar(); }, 60);
+      };
+    });
+    root.querySelectorAll("[data-gcal-scen]").forEach(btn => {
+      btn.onclick = () => {
+        const sb = document.querySelector('#starBtn, [data-open="orv"]');
+        if (sb) sb.click();
+      };
+    });
+    root.querySelector("#gcalAddForm").onsubmit = e => {
+      e.preventDefault();
+      const txt = root.querySelector("#gcalAddText").value.trim();
+      if (!txt) return;
+      state.todos.push({ text: txt, done: false, diff: "normal", xp: 30, gold: 10, due: calSelIso + "T23:59" });
+      if (typeof saveState === "function") saveState();
+      if (typeof render === "function") render();
+      if (typeof window.syncCapWarnings === "function") setTimeout(window.syncCapWarnings, 80);
+      renderFullCalendarTab();
+      decorateHomeCalendar();
+    };
+  }
+
+  // --- Settings -> Calendar Colors UI ---
+  function renderCalendarColorsSettings() {
+    const host = document.getElementById("setCustomizeBody") || document.getElementById("setCard");
+    if (!host) return;
+    let card = document.getElementById("calColorsSettingsCard");
+    if (!card) {
+      card = document.createElement("div");
+      card.id = "calColorsSettingsCard";
+      card.className = "cal-colors-card";
+      host.appendChild(card);
+    }
+    const c = getCalColors();
+    card.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+        <strong style="font-size:13.5px;color:var(--text-primary)">Calendar Dot &amp; Chip Colors</strong>
+        <button type="button" class="btn-ghost pv-mini-btn" id="calColorReset">Reset</button>
+      </div>
+      ${(() => { const sh = getCalShow(); return `
+      <div class="cal-color-row">
+        <label><span class="cal-color-swatch" style="background:${escC(c.quests)};opacity:${sh.quests?1:0.3}"></span>Quests</label>
+        <div style="display:flex;align-items:center;gap:10px">
+          <label style="font-size:12px;gap:5px;cursor:pointer;font-weight:600;color:var(--text-muted)"><input type="checkbox" id="calShowQuests"${sh.quests?" checked":""}> Show</label>
+          <input type="color" id="calColQuests" value="${escC(c.quests)}" aria-label="Quests color">
+        </div>
+      </div>
+      <div class="cal-color-row">
+        <label><span class="cal-color-swatch" style="background:${escC(c.habits)};opacity:${sh.habits?1:0.3}"></span>Habits</label>
+        <div style="display:flex;align-items:center;gap:10px">
+          <label style="font-size:12px;gap:5px;cursor:pointer;font-weight:600;color:var(--text-muted)"><input type="checkbox" id="calShowHabits"${sh.habits?" checked":""}> Show</label>
+          <input type="color" id="calColHabits" value="${escC(c.habits)}" aria-label="Habits color">
+        </div>
+      </div>
+      <div class="cal-color-row">
+        <label><span class="cal-color-swatch" style="background:${escC(c.scenarios)};opacity:${sh.scenarios?1:0.3}"></span>Scenarios</label>
+        <div style="display:flex;align-items:center;gap:10px">
+          <label style="font-size:12px;gap:5px;cursor:pointer;font-weight:600;color:var(--text-muted)"><input type="checkbox" id="calShowScenarios"${sh.scenarios?" checked":""}> Show</label>
+          <input type="color" id="calColScenarios" value="${escC(c.scenarios)}" aria-label="Scenarios color">
+        </div>
+      </div>`; })()}
+      <small style="color:var(--text-muted);font-size:11.5px">Updates both the Home calendar dots and the Menu Ball Calendar chips instantly.</small>`;
+    let extra = document.getElementById("custLinksCard");
+    if (!extra && host.id === "setCustomizeBody") {
+      extra = document.createElement("div");
+      extra.id = "custLinksCard";
+      extra.className = "set-nav-list";
+      extra.style.marginTop = "12px";
+      extra.innerHTML = `
+        <button type="button" class="set-nav-card" data-cust-go="themes"><div><b>Themes &amp; Appearance</b><small>Switch between Default, Astral Nexus &amp; Constellation themes</small></div><span class="chev">›</span></button>
+        <button type="button" class="set-nav-card" data-cust-go="cats"><div><b>Quest Categories</b><small>Customize category names and stat weights</small></div><span class="chev">›</span></button>
+        <button type="button" class="set-nav-card" data-cust-go="player"><div><b>Player Name &amp; Audio</b><small>Rename your incarnation and toggle sounds</small></div><span class="chev">›</span></button>
+      `;
+      host.appendChild(extra);
+      extra.querySelectorAll("[data-cust-go]").forEach(btn => {
+        btn.onclick = () => {
+          const nav = document.querySelector(`.set-nav-card[data-sv="${btn.dataset.custGo}"]`);
+          if (nav) nav.click();
+        };
+      });
+    }
+    const _noop = `
+    `;
+
+    const applyColor = (key, val) => {
+      getCalColors();
+      state.calendarColors[key] = val;
+      if (typeof saveState === "function") saveState();
+      decorateHomeCalendar();
+      renderFullCalendarTab();
+      renderCalendarColorsSettings();
+    };
+    card.querySelector("#calColQuests").oninput = e => applyColor("quests", e.target.value);
+    card.querySelector("#calColHabits").oninput = e => applyColor("habits", e.target.value);
+    card.querySelector("#calColScenarios").oninput = e => applyColor("scenarios", e.target.value);
+    const applyShow = (key, val) => {
+      getCalShow();
+      state.calendarShow[key] = !!val;
+      if (typeof saveState === "function") saveState();
+      decorateHomeCalendar();
+      renderFullCalendarTab();
+      renderCalendarColorsSettings();
+    };
+    card.querySelector("#calShowQuests").onchange = e => applyShow("quests", e.target.checked);
+    card.querySelector("#calShowHabits").onchange = e => applyShow("habits", e.target.checked);
+    card.querySelector("#calShowScenarios").onchange = e => applyShow("scenarios", e.target.checked);
+    card.querySelector("#calColorReset").onclick = () => {
+      state.calendarColors = { ...DEFAULT_COLORS };
+      state.calendarShow = { quests: true, habits: true, scenarios: true };
+      if (typeof saveState === "function") saveState();
+      decorateHomeCalendar();
+      renderFullCalendarTab();
+      renderCalendarColorsSettings();
+    };
+  }
+
+  window.decorateHomeCalendar = decorateHomeCalendar;
+  window.renderFullCalendarTab = renderFullCalendarTab;
+  window.renderCalendarColorsSettings = renderCalendarColorsSettings;
+
+  // Hook into nav tab click + render
+  document.addEventListener("click", e => {
+    const tb = e.target.closest('.nav-tabs .tab-btn[data-tab="calendar"]');
+    if (tb) setTimeout(renderFullCalendarTab, 20);
+    const td = e.target.closest('.nav-tabs .tab-btn[data-tab="today"], #dock [data-k="home"]');
+    if (td) setTimeout(decorateHomeCalendar, 40);
+  });
+
+  if (typeof render === "function") {
+    const _origRender = render;
+    render = function() {
+      _origRender.apply(this, arguments);
+      setTimeout(decorateHomeCalendar, 15);
+    };
+  }
+
+  window.addEventListener("load", () => {
+    setTimeout(() => {
+      decorateHomeCalendar();
+      renderFullCalendarTab();
+      renderCalendarColorsSettings();
+    }, 250);
+  });
+})();
+</script>
+
+
+<script>
+(() => {
+  // v2.4.0: Lossless IndexedDB storage for Journal entries (zero Android permissions needed)
+  const DB_NAME = "system_journal_db";
+  const STORE = "entries";
+
+  function openJDB() {
+    return new Promise((resolve, reject) => {
+      try {
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(STORE)) {
+            db.createObjectStore(STORE, { keyPath: "jkey" });
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      } catch (e) {
+        reject(e);
+      }
+    });
+  }
+
+  const keyFor = (j, idx) => `${j.date || ""}|${j.id || idx}|${(j.title || "").slice(0, 24)}`;
+
+  async function backupJournalToIDB() {
+    try {
+      if (!state || !Array.isArray(state.journal)) return;
+      const db = await openJDB();
+      const tx = db.transaction(STORE, "readwrite");
+      const st = tx.objectStore(STORE);
+      state.journal.forEach((j, idx) => {
+        if (!j) return;
+        st.put({ ...j, jkey: keyFor(j, idx) });
+      });
+      tx.oncomplete = () => db.close();
+      tx.onerror = () => db.close();
+    } catch (_) {}
+  }
+
+  async function restoreMissingJournalFromIDB() {
+    try {
+      const db = await openJDB();
+      const req = db.transaction(STORE, "readonly").objectStore(STORE).getAll();
+      req.onsuccess = () => {
+        const rows = Array.isArray(req.result) ? req.result : [];
+        db.close();
+        if (!rows.length) { backupJournalToIDB(); return; }
+        if (!Array.isArray(state.journal)) state.journal = [];
+        const existing = new Set(state.journal.map((j, i) => keyFor(j, i)));
+        let added = 0;
+        rows.forEach(r => {
+          if (!existing.has(r.jkey)) {
+            const copy = { ...r };
+            delete copy.jkey;
+            state.journal.push(copy);
+            added++;
+          }
+        });
+        if (added > 0) {
+          state.journal.sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
+          if (typeof render === "function") render();
+        }
+      };
+      req.onerror = () => db.close();
+    } catch (_) {}
+  }
+
+  function addJournalExportBtn() {
+    const jSearch = document.getElementById("jSearch");
+    if (!jSearch || document.getElementById("jExportBar")) return;
+    const bar = document.createElement("div");
+    bar.id = "jExportBar";
+    bar.style.cssText = "display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;font-size:11.5px;color:var(--text-muted)";
+    bar.innerHTML = `<span id="jStorageInfo">IndexedDB safe backup active</span><button type="button" class="btn-ghost" id="jExportBtn" style="min-height:30px;padding:4px 10px;font-size:11.5px">Export Journal</button>`;
+    jSearch.after(bar);
+    bar.querySelector("#jExportBtn").onclick = () => {
+      const data = JSON.stringify({ exportedAt: new Date().toISOString(), count: (state.journal || []).length, entries: state.journal || [] }, null, 2);
+      const blob = new Blob([data], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `the-system-journal-${new Date().toISOString().slice(0,10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+    };
+  }
+
+  // Hook saveState to mirror Journal entries to IndexedDB automatically
+  if (typeof saveState === "function") {
+    const _origSave = saveState;
+    saveState = function() {
+      const res = _origSave.apply(this, arguments);
+      backupJournalToIDB();
+      return res;
+    };
+  }
+
+  window.addEventListener("load", () => {
+    setTimeout(() => {
+      restoreMissingJournalFromIDB();
+      addJournalExportBtn();
+    }, 600);
+  });
+  document.addEventListener("click", e => {
+    if (e.target.closest('.nav-tabs .tab-btn[data-tab="journal"]')) {
+      setTimeout(addJournalExportBtn, 80);
+    }
+  });
+})();
+</script>
+
+<script src="capacitor-notify-bridge.js"></script>
 </body>
 </html>
