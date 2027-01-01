@@ -3321,7 +3321,7 @@ dialog.win#orvDlg{border-top-color:#d4af37;border-bottom-color:#d4af37;backgroun
 <dialog class="win" id="orvDlg"><div class="winIn"><div id="orvBody"></div><button type="button" id="orvOk">Ok</button></div></dialog>
 <script>
 (()=>{
-const SECTIONS=["First Steps","Task Execution","Habits & Discipline","Focus & Flow","Gates","Journal","Money","Fitness","Bonus, Ranks & Meta"],ENDS=[15,32,48,63,76,88,100,112,125];
+const SECTIONS=["First Steps","Task Execution","Habits & Discipline","Focus & Flow","Scenarios","Journal","Money","Fitness","Bonus, Ranks & Meta"],ENDS=[15,32,48,63,76,88,100,112,125];
 const DATA=`First Breath|Complete your first quest|Before the Star Stream judges your crown, it listens to whether your lungs can draw a second draft of air.|20|10|quests:1
 Reading the Scenario|Open the Notifications (!) window|Even a flawed prophecy is kinder than silence; you lifted the veil to see what the walls were whispering.|15|0|notifOpens:1
 Voice of the Player|Rename your player from Solo Player|A nameless incarnation is easily overwritten by fate—so you carved your own syllable into the margin.|15|0|renamed:1
@@ -3385,19 +3385,19 @@ Spontaneous Dispatch|Start a timer from the suggestion card|You accepted an unsc
 Ten Hours in the Fog|600 focus minutes|Ten hours spent inside the mist, emerging with clearer hands than when you entered.|240|95|focusMinutes:600
 Fifty Hours in the Fog|3,000 focus minutes|Fifty hours of unbroken solitude—enough to bend a stubborn fate.|700|280|focusMinutes:3000
 Eye of the Storm|3 focus sessions in one day|While the rest of the world spun out of control, you held the still center three times over.|130|50|dayBest:3|Monarch of Unbroken Concentration
-Gate Opener|Open your first Gate|A crack appeared in the horizon, and instead of running, you stepped closer to read its rank.|30|0|gatesOpened:1
-Step Breaker|Complete 5 Gate steps|Five rungs climbed up a monument that looked impossible from the base.|60|25|gateStepsDone:5
-First Clear|Clear 1 Gate|The rift closed behind you, leaving behind proof that huge things can be dismantled piece by piece.|120|50|gatesCleared:1
-Five Gates|Clear 5 Gates|Five trials sealed; your name begins to carry the faint metallic scent of a veteran.|300|120|gatesCleared:5
-Fifteen Gates|Clear 15 Gates|Fifteen horizons conquered—the map of your limits has been redrawn.|700|300|gatesCleared:15
-E-Rank Conquest|Clear an E-Rank Gate|Humble stone, honest trial; every legend starts where the monsters are small enough to learn.|80|30|rankE:1
-D-Rank Conquest|Clear a D-Rank Gate|The air grew heavier, yet your resolve refused to kneel.|130|55|rankD:1
-C-Rank Conquest|Clear a C-Rank Gate|Mid-tier ruin, real teeth—you walked out with your coat intact.|200|85|rankC:1
-B-Rank Conquest|Clear a B-Rank Gate|Few reach the end of a B-rank campaign without leaving part of themselves behind.|280|120|rankB:1
-A-Rank Conquest|Clear an A-Rank Gate|The constellations leaned forward in their seats as you dismantled a sovereign-grade trial.|420|180|rankA:1
-S-Rank Sovereign|Clear an S-Rank Gate|A cataclysm answered in kind; even the System paused to verify the signature of the victor.|800|350|rankS:1
-Deadline Kept|Clear a Gate before its deadline|You closed the rift with time to spare, denying fate its dramatic collapse.|150|60|gatesOnTime:1
-Subjugation Record|Clear a Gate with 6+ steps|A long war of attrition brought to a clean finale—every milestone accounted for.|220|90|gates6PlusSteps:1|Conqueror of Sealed Scenarios
+Scenario Opener|Open your first Scenario|A crack appeared in the horizon, and instead of running, you stepped closer to read its rank.|30|0|gatesOpened:1
+Step Breaker|Complete 5 Scenario objectives|Five rungs climbed up a monument that looked impossible from the base.|60|25|gateStepsDone:5
+First Clear|Clear 1 Scenario|The rift closed behind you, leaving behind proof that huge things can be dismantled piece by piece.|120|50|gatesCleared:1
+Five Scenarios|Clear 5 Scenarios|Five trials sealed; your name begins to carry the faint metallic scent of a veteran.|300|120|gatesCleared:5
+Fifteen Scenarios|Clear 15 Scenarios|Fifteen horizons conquered—the map of your limits has been redrawn.|700|300|gatesCleared:15
+E-Rank Conquest|Clear an Easy Scenario|Humble stone, honest trial; every legend starts where the monsters are small enough to learn.|80|30|rankE:1
+D-Rank Conquest|Clear a D-Rank Scenario|The air grew heavier, yet your resolve refused to kneel.|130|55|rankD:1
+C-Rank Conquest|Clear a Normal Scenario|Mid-tier ruin, real teeth—you walked out with your coat intact.|200|85|rankC:1
+B-Rank Conquest|Clear a B-Rank Scenario|Few reach the end of a B-rank campaign without leaving part of themselves behind.|280|120|rankB:1
+A-Rank Conquest|Clear a Hard Scenario|The constellations leaned forward in their seats as you dismantled a sovereign-grade trial.|420|180|rankA:1
+S-Rank Sovereign|Clear an Extreme Scenario|A cataclysm answered in kind; even the System paused to verify the signature of the victor.|800|350|rankS:1
+Deadline Kept|Clear a Scenario before its deadline|You closed the rift with time to spare, denying fate its dramatic collapse.|150|60|gatesOnTime:1
+Subjugation Record|Clear a Scenario with 6+ objectives|A long war of attrition brought to a clean finale—every milestone accounted for.|220|90|gates6PlusSteps:1|Conqueror of Sealed Scenarios
 First Chronicle|Write your first journal entry|A story that is never written down is easily edited by the winners; you claimed your pen.|35|15|journalsCreated:1
 Ten Pages|Write 10 journal entries|Ten leaves of honest testimony—proof that you were truly here.|110|45|journalsCreated:10
 Thirty Pages|Write 30 journal entries|A full month of memory bound against forgetting.|260|105|journalsCreated:30
@@ -3446,7 +3446,7 @@ Apex Stat|Any stat at 60+|One attribute pushed past mortal symmetry into unmista
 No Penalty Streak|14 days without a Penalty Quest|Two weeks without a single red verdict—a quiet masterpiece of restraint.|300|120|clean:14
 Relic Collector|Unlock 25 achievements|Twenty-five seals collected in your dossier; the story is starting to remember your face.|200|0|got:25
 Archive of Legends|Unlock 75 achievements|Three-quarters of the catalog claimed—you are no longer reading the scenario; you are archiving it.|600|0|got:75
-The King of No-Sleep / Demon King of Salvation|Unlock all 124 other achievements|Every ledger closed, every rift answered, every epilogue earned—the constellations fall silent as you claim the final line.|2000|1000|got:124|The One Who Survived Every Scenario`.split("\n").map((l,i)=>{const [name,cond,lore,xp,gold,chk,title]=l.split("|"),[key,goal]=chk.split(":");return {id:i+1,name,cond,lore,xp:+xp,gold:+gold,key,goal:+goal,title,sec:SECTIONS[ENDS.findIndex(n=>i<n)]};});
+Tireless Sovereign|Unlock all 124 other achievements|Every ledger closed, every rift answered, every epilogue earned—the constellations fall silent as you claim the final line.|2000|1000|got:124|The One Who Survived Every Scenario`.split("\n").map((l,i)=>{const [name,cond,lore,xp,gold,chk,title]=l.split("|"),[key,goal]=chk.split(":");return {id:i+1,name,cond,lore,xp:+xp,gold:+gold,key,goal:+goal,title,sec:SECTIONS[ENDS.findIndex(n=>i<n)]};});
 window.ORV=DATA;window.ORV_SECTIONS=SECTIONS;
 const rarity=a=>a.xp<30?"Common":a.xp<80?"Uncommon":a.xp<200?"Rare":a.xp<500?"Epic":a.xp<900?"Legendary":"Fable";
 const L=()=>{const l=state.lifetime||(state.lifetime={});l.ids||(l.ids={});l.sets||(l.sets={});l.sig||(l.sig={});return l;};
@@ -4384,11 +4384,11 @@ setCard.innerHTML=`
     <div class="codex-lore">“The Star Stream does not measure intent—only the weight of scenarios already cleared.”</div>
   </div>
   <div class="codex-block">
-    <h4>Quest, Habit & Gate Tiers</h4>
+    <h4>Quest, Habit & Scenario Tiers</h4>
     <ul>
       <li><b>Tasks:</b> Low (+15 XP / +5G), Med (+30 XP / +10G), High (+60 XP / +25G). Tasks due within 24h auto-escalate to High priority.</li>
       <li><b>Daily Habits:</b> Light (+15 XP), Standard (+25 XP), Deep (+40 XP). Gold scales at ~XP ÷ 2.5 (min 5G). Completing all habits awards a daily chest (+50 XP / +20G).</li>
-      <li><b>Gates (Projects):</b> F (+30 XP/+15G), E (+60/+30G), D (+100/+50G), C (+150/+75G), B (+200/+100G), A (+300/+150G), S (+500/+250G).</li>
+      <li><b>Scenarios:</b> Easy (+80 XP/+35G), Normal (+180/+80G), Hard (+300/+140G), Extreme (+500/+240G).</li>
       <li><b>Difficulty Tags:</b> Easy, Medium, Hard, Very Hard, Extremely Hard.</li>
       <li><b>Stat Weights:</b> Categories feed <b>Focus</b>, <b>Discipline</b>, <b>Intellect</b>, <b>Execution</b>, and <b>Vitality</b>. A single category can boost multiple stats at once.</li>
     </ul>
@@ -4397,9 +4397,9 @@ setCard.innerHTML=`
   <div class="codex-block">
     <h4>Economy, Focus Timers & Penalties</h4>
     <ul>
-      <li><b>Economy:</b> Earn Gold from quests, habits, gates, focus sessions, and achievements. Redeem Gold guilt-free in the Rewards store.</li>
+      <li><b>Economy:</b> Earn Gold from quests, habits, Scenarios, focus sessions, and achievements. Redeem Gold guilt-free in the Rewards store.</li>
       <li><b>Focus Timers:</b> 15m (+20 XP), 25m (+35 XP), 45m (+65 XP). Timers use <code>Date.now()</code> timestamps and Screen Wake Lock so sleeping your phone never drifts progress.</li>
-      <li><b>Deadlines & Penalty Quest:</b> Overdue tasks and gates trigger warnings and a 3-day grace window before deducting their reward value. Missing a daily habit activates a Penalty Quest (finish 1 focus session today or lose 50 XP at day rollover).</li>
+      <li><b>Deadlines & Penalty Quest:</b> Overdue tasks trigger warnings and a 3-day grace window before deducting their reward value. Overdue Scenarios can also cost XP and Gold. Missing a daily habit activates a Penalty Quest (finish 1 focus session today or lose 50 XP at day rollover).</li>
       <li><b>Bonus Quests:</b> Timed optional side-scenarios appear periodically on Home for extra XP and Gold.</li>
     </ul>
     <div class="codex-lore">“Red ink is not cruelty—it is the contract keeping the reader awake when the night grows comfortable.”</div>
@@ -4670,8 +4670,8 @@ const SPONSORS=[
     id:"dragon",
     name:"Sovereign of the Obsidian Comet",
     epithet:"Monarch of Starfall Trials",
-    buff:"+15% XP on High-priority quests & Gates",
-    short:"+15% Gate/High XP",
+    buff:"+15% XP on High-priority quests & Scenarios",
+    short:"+15% Scenario/High XP",
     lore:"“Even towering deadlines yield when faced as a decisive chapter.”",
     match:/gate|high|boss|project|work|exec/i,
     pct:0.15,
@@ -4719,7 +4719,7 @@ const HIDDEN=[
   {id:"weaver_of_fables",name:"Weaver of Fables",trigger:"Acquire 2+ Fables",xp:95,coins:40,lore:"“Separate chapters begin to knit into a legend only you can read.”"},
   {id:"scenario_architect",name:"Scenario Architect",trigger:"Create your first Main Scenario",xp:55,coins:25,lore:"“You stopped waiting for the Star Stream to assign your trial.”"},
   {id:"wall_walker",name:"Beyond the Fourth Wall",trigger:"Activate Bookmarks or Fourth Wall stigma",xp:60,coins:25,lore:"“A thin membrane separates a breakdown from a rewrite.”"},
-  {id:"gate_crusher",name:"Gate Crusher",trigger:"Clear 2+ Gates",xp:150,coins:65,lore:"“Two sealed ruins opened, and both returned you stronger.”"},
+  {id:"gate_crusher",name:"Scenario Crusher",trigger:"Clear 2+ Scenarios",xp:150,coins:65,lore:"“Two sealed trials opened, and both returned you stronger.”"},
   {id:"sovereign_step",name:"E-Rank Awakening",trigger:"Reach Level 10 (E-Rank)",xp:110,coins:45,lore:"“The lowest rung is behind you; the channel remembers your name.”"}
 ];
 
@@ -5165,7 +5165,7 @@ function renderOrvPane(){
     };
     box.querySelectorAll("[data-msdone]").forEach(b=>b.onclick=()=>{
       const m=o.mainScenarios[+b.dataset.msdone];if(!m||m.done)return;
-      m.done=true;grantRewards(m.xp,m.coins,"Gate");
+      m.done=true;grantRewards(m.xp,m.coins,"Scenario");
       showOrvGoldPopup(m.title, "“The weight of the chapter lifts; the constellations record your name in gold ink.”", `+${m.xp} XP · +${m.coins} ${curUnit()}`, {tag:"[Main Scenario Cleared!]", badge:"Major", cond:"Target milestone achieved before closing"});
       saveState();syncOrvHomeBar();renderOrvPane();
     });
@@ -6524,13 +6524,13 @@ codex.insertAdjacentHTML("beforeend",
   block("Visual Themes",["Pick a look under Settings → Visual Themes: Default System, Astral Nexus (celestial ORV + antique gold harmony), or Constellation (Dark or Light).","The Constellation themes use a star-and-orbit menu button with a celestial ring around the wheel."],"The sky changes its robes; the scenario beneath it stays the same.")+
   block("System Oracle",["Open it from the menu ball. It recommends next actions and answers from your own saved data, offline.","Type <b>/</b> to see commands and what can follow them; <b>/help</b> lists them all. Fitness and wallet commands show a preview before applying.","Local AI is optional and needs a model server running; otherwise the built-in Oracle answers."],"Ask, and the story turns a page toward you.")+
   block("Titles & Achievements",["125 achievements under User → Awards, each with lore, XP and sometimes gold.","Some grant Titles that you can equip under your name.","Progress is kept for your lifetime, and each reward is paid once."],"A title is a scar the constellations can read.")+
-  block("Viewers & Probability",["<b>Viewers</b> grow with your level, best habit streak, cleared gates, Fables, a Sponsor and your combo.","<b>Probability</b> rises with overdue, soon-due and high-priority tasks, unfinished B to S gates and an active penalty. At 75% or more it is Strained."],"An audience gathers where the outcome is uncertain.")+
-  block("Constellation Sponsors",["<b>Prisoner of the Golden Headband:</b> +15% XP on Fitness and Vitality quests.","<b>Radiant Judge of the Sacred Flame:</b> +15% XP on Habits and Discipline.","<b>Secretive Plotter:</b> +15% XP on Focus, Study and Intellect.","<b>Sovereign of the Obsidian Comet:</b> +15% XP on High-priority quests and Gates.","<b>Queen of the Darkest Spring:</b> +10% XP on all quests, with an extra coin chance."],"All Constellation contracts require Level 45+, 20+ quests (or 3+ Scenarios), a Sponsor-specific trial, and lock for 14 days once signed.")+
+  block("Viewers & Probability",["<b>Viewers</b> grow with your level, best habit streak, cleared Scenarios, Fables, a Sponsor and your combo.","<b>Probability</b> rises with overdue, soon-due and high-priority tasks, unfinished Hard or Extreme Scenarios and an active penalty. At 75% or more it is Strained."],"An audience gathers where the outcome is uncertain.")+
+  block("Constellation Sponsors",["<b>Prisoner of the Golden Headband:</b> +15% XP on Fitness and Vitality quests.","<b>Radiant Judge of the Sacred Flame:</b> +15% XP on Habits and Discipline.","<b>Secretive Plotter:</b> +15% XP on Focus, Study and Intellect.","<b>Sovereign of the Obsidian Comet:</b> +15% XP on High-priority quests and Scenarios.","<b>Queen of the Darkest Spring:</b> +10% XP on all quests, with an extra coin chance."],"All Constellation contracts require Level 45+, 20+ quests (or 3+ Scenarios), a Sponsor-specific trial, and lock for 14 days once signed.")+
   block("Stigmas",["9 Stigmas across <b>Common, Rare, Epic & Legendary</b> tiers with fixed day limits, anti-spam cooldowns, and rank/quest unlock requirements.","<b>Common:</b> ORV Viewpoint (Lv.3, 25G, 2d), Bookmarks (Lv.5, 60G, 3d), Way of the Wind (Lv.6, 55G, 3d).","<b>Rare:</b> Sage's Eye (Lv.8, 80G, 4d), Transmission (Lv.10 & 5d streak, 120G, 7d), Fourth Wall (Lv.12 & 10 quests, 140G, 5d).","<b>Epic & Legendary:</b> Incarnation's Resolve (Lv.15 & 20 quests, 180G, 5d), Absolute Throne (Lv.20 & 35 quests, 300G, 7d), Star Stream Patronage (Lv.25 & 50 quests, 500G, 14d)."],"Power borrowed from the Star Stream must be earned and paced.")+
   block("Fables",["Each acquired Fable grants a distinct active perk when equipped—ranging from +10–12% category XP (Fitness, Focus, Scenarios) to +10–15% Coin boosts, tip chance bonuses, or comeback XP.","<span id='fableList'></span>"],"What you repeat becomes what is told about you.")+
   block("Recurring Schedules",["Repeat quests daily, on chosen weekdays, a number of times a week or month, on a day of the month, or yearly."],"Some scenarios return until you master them.")+
   block("Bonus & Suggested Quests",["300 light activities dynamically harmonized with your <b>Player Profile</b> (goals, focus areas, and constraints to avoid).","<b>Update Log (v74):</b> Fixed Notifications Clear All, aligned Sub-Scenarios to your exact Rank/Level & local generation start time (no 8 AM default), added 9 tiered Stigmas with fixed durations/cooldowns, unique perks for all 8 Fables, razor-sharp Astral Nexus Vortex/Orrery art, and a cleaner Fitness AI Generator.","<b>Bonus quests</b> arrive at random, expire if not accepted and carry a time limit.","<b>Suggested quests</b> fit the minutes and category you pick."],"Side stories have a habit of becoming the main one."));
-const fables=[["Early Bird Incarnation","act before 7 AM"],["Midnight Chronicler","act after 11 PM"],["Unbroken Dawn","all habits in a day"],["Thrifty Wanderer","3 wallet entries in a day"],["Scenario Breaker","3 tasks in a day"],["Weekend Vanguard","earn XP on a weekend"],["Pilgrim of Eight Thousand","8,000 steps"],["Ten-Thousand Phantom","10,000 steps"],["Three-Dawn Vow","3-day streak"],["Contracted Soul","sign with a Sponsor"],["Weaver of Fables","hold 2 Fables"],["Scenario Architect","create a Main Scenario"],["Beyond the Fourth Wall","use Bookmarks or Fourth Wall"],["Gate Crusher","clear 2 gates"],["E-Rank Awakening","reach level 10"]];
+const fables=[["Early Bird Incarnation","act before 7 AM"],["Midnight Chronicler","act after 11 PM"],["Unbroken Dawn","all habits in a day"],["Thrifty Wanderer","3 wallet entries in a day"],["Scenario Breaker","3 tasks in a day"],["Weekend Vanguard","earn XP on a weekend"],["Pilgrim of Eight Thousand","8,000 steps"],["Ten-Thousand Phantom","10,000 steps"],["Three-Dawn Vow","3-day streak"],["Contracted Soul","sign with a Sponsor"],["Weaver of Fables","hold 2 Fables"],["Scenario Architect","create a Main Scenario"],["Beyond the Fourth Wall","use Bookmarks or Fourth Wall"],["Scenario Crusher","clear 2 Scenarios"],["E-Rank Awakening","reach level 10"]];
 $("fableList").innerHTML=fables.map(f=>`<b>${f[0]}:</b> ${f[1]}`).join("<br>");
 topics(codex);
 
@@ -6541,7 +6541,7 @@ logs.innerHTML='<div class="sub-sticky-head"><button type="button" class="btn-gh
   block("Look & Menu",["Selectable visual themes.","Constellation themes: blue and cyan replaced with gold and brass.","New Constellation menu button and ring.","Curved bottom dock, rank badges, redesigned status and bonus cards."])+
   block("Oracle",["System Oracle with offline answers and optional Local AI.","Slash commands, with suggestions when you type /."])+
   block("Star Stream",["Viewers, Probability, Sponsors, Stigmas and Fables.","Repeat schedules.","125 ORV achievements and Titles."])+
-  block("Quests",["Tasks, Habits and Gates as swipeable pages.","Deadlines, penalties, gate ranks and bonus quests.","Info buttons, journal search and monthly archive."])+
+  block("Quests",["Tasks and Habits as swipeable pages.","Deadlines, penalties, Scenario difficulty and bonus quests.","Info buttons, journal search and monthly archive."])+
   block("Wallet & Alerts",["Accounts and transfers.","Notification window, launch warning and push notifications."]);
 card.appendChild(logs);topics(logs);
 const view=el=>{card.querySelectorAll(".set-subview").forEach(x=>x.classList.toggle("on",x===el));scrollTo(0,0);};
