@@ -1303,6 +1303,22 @@ html[data-theme="astral-nexus"] #ticks{
 </div>
 
 <script>
+// Native (APK) file export: write to app cache, then open the Android share sheet.
+window.nativeSave=async function(name,text){
+  const C=window.Capacitor;
+  if(!C?.isNativePlatform?.())return false;
+  const {Filesystem,Share}=C.Plugins;
+  if(!Filesystem||!Share){alert("Backup plugins missing. Run npx cap sync and rebuild.");return true;}
+  try{
+    const {uri}=await Filesystem.writeFile({path:name,data:text,directory:"CACHE",encoding:"utf8"});
+    await Share.share({title:name,url:uri});
+  }catch(e){
+    if(!/cancel/i.test(e?.message||""))alert("Backup failed: "+(e?.message||e));
+  }
+  return true;
+};
+</script>
+<script>
   const STORAGE_KEY = "the_system_productivity_v2";
 
   const TIERS = {
@@ -1807,6 +1823,7 @@ html[data-theme="astral-nexus"] #ticks{
 
   // Export / Import
   document.getElementById("exportBtn").addEventListener("click", () => {
+    if (window.Capacitor?.isNativePlatform?.()) { window.nativeSave(`the-system-backup-${getToday()}.json`, JSON.stringify(state, null, 2)); return; }
     const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
@@ -2839,7 +2856,7 @@ function restoreFromJsonText(raw){
     d.unlockedTitles=[...new Set([...(Array.isArray(d.unlockedTitles)?d.unlockedTitles:[]),...(Array.isArray(state.unlockedTitles)?state.unlockedTitles:[])])];
     localStorage.setItem(STORAGE_KEY,JSON.stringify(d));
     try{
-      if(Array.isArray(d.journal)&&d.journal.length){
+      if(Array.isArray(d.journal)){
         const req=indexedDB.open("system_journal_db",1);
         req.onupgradeneeded=()=>{const db=req.result;if(!db.objectStoreNames.contains("entries"))db.createObjectStore("entries",{keyPath:"jkey"});};
         req.onsuccess=()=>{
@@ -2847,6 +2864,7 @@ function restoreFromJsonText(raw){
             const db=req.result;
             const tx=db.transaction("entries","readwrite");
             const st=tx.objectStore("entries");
+            st.clear();
             d.journal.forEach((j,i)=>{if(j)st.put({...j,jkey:`${j.date||""}|${j.id||i}|${(j.title||"").slice(0,24)}`});});
             tx.oncomplete=()=>{db.close();location.reload();};
             tx.onerror=()=>{db.close();location.reload();};
@@ -2871,6 +2889,7 @@ box.querySelector("#expBtn").onclick=async()=>{
     const json=await buildBackupJson();
     const fname=`system-backup-${getToday()}.json`;
     const isNative=!!(window.Capacitor?.isNativePlatform?.()||window.CapNotify?.isNative);
+    if(await window.nativeSave(fname,json)){setBakMsg("Choose where to save it in the share menu.");return;}
     const blob=new Blob([json],{type:"application/json"});
     if(isNative&&navigator.share){
       try{
@@ -14211,6 +14230,7 @@ html[data-theme="constellation-light"] #tab-calendar .gcal-item { background: rg
     jSearch.after(bar);
     bar.querySelector("#jExportBtn").onclick = () => {
       const data = JSON.stringify({ exportedAt: new Date().toISOString(), count: (state.journal || []).length, entries: state.journal || [] }, null, 2);
+      if (window.Capacitor?.isNativePlatform?.()) { window.nativeSave(`the-system-journal-${new Date().toISOString().slice(0,10)}.json`, data); return; }
       const blob = new Blob([data], { type: "application/json" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
