@@ -563,6 +563,16 @@
   background:var(--k35,rgba(0,240,255,0.1))!important;cursor:pointer;
 }
 
+
+/* v2.1.2: Notifications & Push polish */
+.dr-item { display: flex !important; flex-wrap: wrap !important; align-items: center !important; justify-content: space-between !important; gap: 8px !important; }
+.dr-item-info { flex: 1 1 180px !important; min-width: 0 !important; }
+.dr-item-acts { display: flex !important; align-items: center !important; gap: 8px !important; flex-wrap: nowrap !important; }
+.dr-time-inp { flex: 0 0 auto !important; width: 132px !important; min-width: 128px !important; max-width: 150px !important; height: 38px !important; min-height: 36px !important; padding: 4px 8px !important; font-size: 13px !important; box-sizing: border-box !important; }
+.dr-add-form { display: flex !important; flex-direction: column !important; gap: 8px !important; margin-top: 6px !important; }
+.dr-add-row2 { display: flex !important; align-items: center !important; gap: 8px !important; flex-wrap: nowrap !important; width: 100% !important; }
+#setPushBody { padding-top: 8px !important; }
+#set-push .sub-sticky-head { margin-bottom: 8px !important; }
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#030712">
@@ -2958,7 +2968,7 @@ const q=new URLSearchParams(location.search).get("open");if(q)go(q);
 navigator.serviceWorker?.addEventListener("message",e=>{if(e.data&&e.data.open)go(e.data.open);});
 
 const box=document.createElement("details");box.innerHTML='<summary class="panel-title" style="margin-top:18px;padding:10px 0">// NOTIFICATIONS</summary><p>Creates the keys you paste into GitHub Secrets. Keep them private.</p><button type="button" class="btn-primary" id="pushOn">Enable notifications</button><p id="pushMsg" style="margin:8px 0"></p><div id="pushOut"></div>';
-$("setCard").appendChild(box);
+$("setCard").appendChild(box); if (window.Capacitor?.isNativePlatform?.()) box.style.display = "none";
 const b64=a=>btoa(String.fromCharCode(...new Uint8Array(a))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
 $("pushOn").onclick=async()=>{
   const msg=$("pushMsg"),out=$("pushOut");
@@ -12561,8 +12571,9 @@ html[data-theme="astral-nexus"] .rw-sug-box {
   // =========================================================================
   // 1. SEMANTIC VERSIONING (2.1.0) & CHANGELOG
   // =========================================================================
-  window.APP_VERSION = "2.1.1";
+  window.APP_VERSION = "2.1.2";
   window.APP_CHANGELOG = [
+    { ver: "2.1.2", date: "2027-01-01", type: "PATCH", notes: "Fixed clipped AM/PM time inputs and placeholder text in Daily Input Reminders; replaced raw target IDs (e.g. todos → Quests); added native Android notification detection, Test Alert button, and instant alarm re-sync; hid browser-only Web Push / VAPID prompt inside APK." },
     { ver: "2.1.1", date: "2027-01-01", type: "PATCH", notes: "Fixed oversized input boxes in Pomodoro Settings, Fitness steps, and Scenario scheduling; pinned Title rarity badges cleanly top-right on long names; upgraded ORV AI Scenario naming with expanded thematic banks, topic weaving, and anti-repeat memory." },
     { ver: "2.1.0", date: "2027-01-01", type: "MINOR", notes: "Added Pomodoro timer mode in Focus, customizable Daily Input Reminders, Scenario Start Time & Time Limit (days), profile-based Reward suggestions, compact Providence Archive, distinct theme-adaptive Star Stream buttons, expanded System Info & Lore documentation, and Semantic Versioning." },
     { ver: "2.0.0", date: "2026-12-31", type: "MAJOR", notes: "Introduced Providence Personal Goal Progression System with milestones, deduplicated links to Scenarios/Objectives/Quests, Menu Ball navigation, and optional Oracle Strategist proposals." },
@@ -12570,7 +12581,7 @@ html[data-theme="astral-nexus"] .rw-sug-box {
   ];
 
   if (window.SystemLog && typeof window.SystemLog.add === "function") {
-    window.SystemLog.add("Version", "Updated application to v2.1.1 (UI input sizing, Title badge layout, upgraded ORV naming engine).", "ver_2_1_1");
+    window.SystemLog.add("Version", "Updated application to v2.1.2 (Notifications & Push polish, native Android reminder sync, Test Alert button).", "ver_2_1_2");
   }
 
   // Show version badge in Settings header
@@ -12909,25 +12920,43 @@ html[data-theme="astral-nexus"] .rw-sug-box {
       host.prepend(card);
     }
     const list = ensureDailyReminders();
+    const isNativeCap = !!(window.CapNotify?.isNative || window.Capacitor?.isNativePlatform?.());
     const perm = ("Notification" in window) ? Notification.permission : "unsupported";
-    const permLabel = perm === "granted" ? "Browser notifications: Allowed" : perm === "denied" ? "Browser notifications: Blocked in browser settings" : perm === "unsupported" ? "Browser notifications: Not supported here" : "Browser notifications: Not enabled yet";
+    const permLabel = isNativeCap
+      ? (perm === "granted" ? "Android notifications: Allowed ✓" : perm === "denied" ? "Android notifications: Blocked in phone settings" : "Android notifications: Tap Enable Alerts to allow")
+      : (perm === "granted" ? "Browser notifications: Allowed" : perm === "denied" ? "Browser notifications: Blocked in browser settings" : perm === "unsupported" ? "Browser notifications: Not supported here" : "Browser notifications: Not enabled yet");
+
+    const TARGET_LABELS = {
+      home: "Home / Steps",
+      money: "Wallet",
+      goals: "Providence",
+      todos: "Quests",
+      journal: "Journal",
+      focus: "Focus"
+    };
+    const syncNative = () => {
+      if (typeof window.syncCapDailyReminders === "function") window.syncCapDailyReminders();
+    };
 
     card.innerHTML = `
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
         <strong style="font-size:13.5px;color:var(--text-primary)">Daily Input Reminders</strong>
-        <button type="button" class="btn-ghost pv-mini-btn" id="drPermBtn"${perm === "granted" || perm === "unsupported" ? " disabled" : ""}>${perm === "granted" ? "Enabled ✓" : "Enable Alerts"}</button>
+        <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+          ${isNativeCap ? `<button type="button" class="btn-ghost pv-mini-btn" id="drTestBtn">Test Alert</button>` : ""}
+          <button type="button" class="btn-ghost pv-mini-btn" id="drPermBtn"${perm === "granted" || perm === "unsupported" ? " disabled" : ""}>${perm === "granted" ? "Enabled ✓" : "Enable Alerts"}</button>
+        </div>
       </div>
       <div style="font-size:11.5px;color:var(--text-muted)">${permLabel}</div>
-      <div id="drList" style="display:flex;flex-direction:column;gap:6px">
+      <div id="drList" style="display:flex;flex-direction:column;gap:8px">
         ${list.map(r => `
           <div class="dr-item">
             <div class="dr-item-info">
               <b>${escS(r.label)}</b>
-              <small>Opens: ${escS(r.target === "home" ? "Home / Steps" : r.target === "money" ? "Wallet" : r.target)}${r.lastFiredDate === safeToday() ? " · Sent today" : ""}</small>
+              <small>Opens: ${escS(TARGET_LABELS[r.target] || r.target || "Home")}${r.lastFiredDate === safeToday() ? " · Sent today" : ""}</small>
             </div>
             <div class="dr-item-acts">
-              <input type="time" class="sys-input" style="width:105px;min-height:32px;padding:3px 6px;font-size:12px" data-dr-time="${escS(r.id)}" value="${escS(r.time)}">
-              <label style="font-size:12px;display:inline-flex;align-items:center;gap:4px;cursor:pointer">
+              <input type="time" class="sys-input dr-time-inp" data-dr-time="${escS(r.id)}" value="${escS(r.time)}">
+              <label style="font-size:12px;display:inline-flex;align-items:center;gap:4px;cursor:pointer;white-space:nowrap">
                 <input type="checkbox" data-dr-en="${escS(r.id)}"${r.enabled ? " checked" : ""}> On
               </label>
               ${(r.id === "dr_wallet" || r.id === "dr_steps") ? "" : `<button type="button" class="btn-del pv-mini-btn" data-dr-del="${escS(r.id)}" title="Delete reminder">×</button>`}
@@ -12935,21 +12964,44 @@ html[data-theme="astral-nexus"] .rw-sug-box {
           </div>
         `).join("")}
       </div>
-      <form id="drAddForm" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:4px">
-        <input id="drNewLabel" class="sys-input" style="flex:1 1 140px;min-width:0" placeholder="Custom daily reminder..." required>
-        <input id="drNewTime" type="time" class="sys-input" style="width:105px" value="21:00" required>
-        <select id="drNewTarget" class="sys-select" style="width:110px">
-          <option value="money">Wallet</option>
-          <option value="home">Steps / Home</option>
-          <option value="goals">Providence</option>
-          <option value="todos">Quests</option>
-          <option value="journal">Journal</option>
-          <option value="focus">Focus</option>
-        </select>
-        <button type="submit" class="btn-primary pv-mini-btn">+ Add</button>
+      <form id="drAddForm" class="dr-add-form">
+        <input id="drNewLabel" class="sys-input" style="flex:1 1 100%;width:100%;min-width:0;min-height:40px" placeholder="Custom daily reminder..." required>
+        <div class="dr-add-row2">
+          <input id="drNewTime" type="time" class="sys-input dr-time-inp" value="21:00" required>
+          <select id="drNewTarget" class="sys-select" style="flex:1 1 120px;min-width:0;min-height:40px">
+            <option value="money">Wallet</option>
+            <option value="home">Steps / Home</option>
+            <option value="goals">Providence</option>
+            <option value="todos">Quests</option>
+            <option value="journal">Journal</option>
+            <option value="focus">Focus</option>
+          </select>
+          <button type="submit" class="btn-primary pv-mini-btn" style="flex:0 0 auto;min-height:40px;padding:0 14px">+ Add</button>
+        </div>
       </form>
-      <div class="dr-note">Limitation: In-app reminders fire reliably while the app is open, resumed, or running in a background tab (with zero duplicates per day). True OS alerts when the browser is <b>completely closed</b> require Web Push + an external scheduled trigger using the VAPID keys below.</div>
+      <div class="dr-note">${isNativeCap
+        ? "Native Android notifications are enabled. Enabled reminders are scheduled directly on your phone and can fire even when the app is closed. (Tip: set Battery usage to Unrestricted in Android settings if alerts arrive late.)"
+        : "Limitation: In-app reminders fire reliably while the app is open, resumed, or running in a background tab (with zero duplicates per day). True OS alerts when the browser is <b>completely closed</b> require Web Push + an external scheduled trigger using the VAPID keys below."
+      }</div>
     `;
+
+    // Hide browser-only Web Push / VAPID box when running inside the native Android APK
+    const pushBtn = document.getElementById("pushOn");
+    if (pushBtn) {
+      const pushBox = pushBtn.closest("details") || pushBtn.parentElement;
+      if (pushBox && isNativeCap) pushBox.style.display = "none";
+    }
+
+    const testBtn = card.querySelector("#drTestBtn");
+    if (testBtn) {
+      testBtn.onclick = async () => {
+        if (window.CapNotify && typeof window.CapNotify.notifyNow === "function") {
+          const ok = await window.CapNotify.notifyNow("The System", "Phone notifications are working properly.", { tab: "home" });
+          testBtn.textContent = ok ? "Sent ✓" : "Blocked";
+          setTimeout(() => { testBtn.textContent = "Test Alert"; }, 2200);
+        }
+      };
+    }
 
     const permBtn = card.querySelector("#drPermBtn");
     if (permBtn) {
@@ -12958,6 +13010,7 @@ html[data-theme="astral-nexus"] .rw-sug-box {
         try {
           await Notification.requestPermission();
           if (window.SystemLog) window.SystemLog.add("Reminders", "Updated notification permission state.");
+          syncNative();
           renderDailyRemindersUI();
         } catch (_) {}
       };
@@ -12965,19 +13018,20 @@ html[data-theme="astral-nexus"] .rw-sug-box {
     card.querySelectorAll("[data-dr-time]").forEach(inp => {
       inp.onchange = () => {
         const r = ensureDailyReminders().find(x => x.id === inp.dataset.drTime);
-        if (r) { r.time = inp.value; saveState(); }
+        if (r) { r.time = inp.value; saveState(); syncNative(); }
       };
     });
     card.querySelectorAll("[data-dr-en]").forEach(chk => {
       chk.onchange = () => {
         const r = ensureDailyReminders().find(x => x.id === chk.dataset.drEn);
-        if (r) { r.enabled = chk.checked; saveState(); }
+        if (r) { r.enabled = chk.checked; saveState(); syncNative(); }
       };
     });
     card.querySelectorAll("[data-dr-del]").forEach(btn => {
       btn.onclick = () => {
         state.dailyReminders = ensureDailyReminders().filter(x => x.id !== btn.dataset.drDel);
         saveState();
+        syncNative();
         renderDailyRemindersUI();
       };
     });
@@ -12992,11 +13046,11 @@ html[data-theme="astral-nexus"] .rw-sug-box {
         label, time, enabled: true, target, lastFiredDate: ""
       });
       saveState();
+      syncNative();
       if (window.SystemLog) window.SystemLog.add("Reminders", "Added custom daily input reminder.");
       renderDailyRemindersUI();
     };
   }
-
   function checkDailyReminders() {
     const list = ensureDailyReminders();
     const now = new Date();

@@ -29,7 +29,7 @@
       await LN.schedule({
         notifications: [{
           id: getId(),
-          title: String(title || "System Notification"),
+          title: String(title || "The System"),
           body: String(body || ""),
           schedule: { at: new Date(Date.now() + 250) },
           extra: extra || {}
@@ -49,7 +49,7 @@
       await LN.schedule({
         notifications: [{
           id,
-          title: String(title || "System Reminder"),
+          title: String(title || "The System"),
           body: String(body || ""),
           schedule: {
             on: { hour: Number(hour), minute: Number(minute) },
@@ -86,37 +86,60 @@
   NativeNotification.requestPermission = async () => ((await ensurePermission()) ? "granted" : "denied");
   window.Notification = NativeNotification;
 
-  window.addEventListener("load", () => {
-    ensurePermission();
-  });
+  const TAB_BODY = {
+    home: "Time to log today's steps and check in.",
+    money: "Time to record today's wallet transactions.",
+    goals: "Check in on your Providence goals.",
+    todos: "Review your active Quests.",
+    journal: "Take a minute to write in your Journal.",
+    focus: "Time for a focused session."
+  };
 
   window.syncCapDailyReminders = async () => {
     try {
       const saved = JSON.parse(localStorage.getItem("the_system_productivity_v2") || "{}");
       const list = Array.isArray(saved.dailyReminders) ? saved.dailyReminders : [];
-      for (let i = 0; i < list.length; i++) {
+      // Cancel previously scheduled reminder slots (up to 40) to avoid orphan alarms
+      const cancelList = [];
+      for (let i = 0; i < 40; i++) cancelList.push({ id: 9100 + i });
+      await LN.cancel({ notifications: cancelList }).catch(() => {});
+
+      for (let i = 0; i < list.length && i < 40; i++) {
         const r = list[i];
-        const nid = 9100 + i;
-        if (!r || !r.enabled || !r.time) {
-          await cancelReminder(nid);
-          continue;
-        }
+        if (!r || !r.enabled || !r.time) continue;
         const [hh, mm] = String(r.time).split(":").map(Number);
-        if (Number.isFinite(hh) && Number.isFinite(mm)) {
-          await scheduleDaily(nid, r.title || "System Reminder", r.message || r.label || "Time for your daily check-in.", hh, mm, { tab: r.tab || "today" });
-        }
+        if (!Number.isFinite(hh) || !Number.isFinite(mm)) continue;
+        const title = r.label || r.title || "System Reminder";
+        const target = r.target || r.tab || "home";
+        const body = r.message || TAB_BODY[target] || "Daily reminder from The System.";
+        await scheduleDaily(9100 + i, title, body, hh, mm, { tab: target });
       }
-    } catch (e) {}
+      return true;
+    } catch (e) {
+      return false;
+    }
   };
 
+  // Route tapped notification directly to the right tab inside the app
   try {
     LN.addListener("localNotificationActionPerformed", (ev) => {
       const tab = ev?.notification?.extra?.tab;
-      if (tab && typeof window.goTab === "function") window.goTab(tab);
+      if (!tab) return;
+      if (tab === "home" || tab === "today") {
+        document.querySelector('#dock [data-k="home"]')?.click();
+      } else if (typeof window.goTab === "function") {
+        window.goTab(tab);
+      } else {
+        document.querySelector(`[data-tab="${tab}"]`)?.click();
+      }
     });
   } catch (e) {}
 
-  setTimeout(() => {
-    if (typeof window.syncCapDailyReminders === "function") window.syncCapDailyReminders();
-  }, 1500);
+  window.addEventListener("load", () => {
+    ensurePermission().then(() => {
+      setTimeout(() => {
+        if (typeof window.syncCapDailyReminders === "function") window.syncCapDailyReminders();
+      }, 1000);
+    });
+  });
 })();
