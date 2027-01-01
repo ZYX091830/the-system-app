@@ -1,0 +1,13 @@
+{
+  "appId": "com.yourname.thesystem",
+  "appName": "The System",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  },
+  "plugins": {
+    "LocalNotifications": {
+      "iconColor": "#d4af37"
+    }
+  }
+}

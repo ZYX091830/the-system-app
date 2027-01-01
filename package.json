@@ -1,0 +1,16 @@
+{
+  "name": "the-system-app",
+  "version": "2.1.1",
+  "private": true,
+  "description": "ORV-inspired System task-leveling app with native Android notifications",
+  "scripts": {
+    "cap:add": "npx cap add android",
+    "cap:sync": "npx cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.1.2",
+    "@capacitor/cli": "^6.1.2",
+    "@capacitor/core": "^6.1.2",
+    "@capacitor/local-notifications": "^6.1.0"
+  }
+}
