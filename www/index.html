@@ -1121,7 +1121,7 @@ html[data-theme="astral-nexus"] #ticks{
     <div class="top-bar">
       <span class="sys-tag">System // Status</span>
       <div class="gold-pill" title="Earned from completing tasks & habits">
-        <span>GOLD:</span>
+        <span>COINS:</span>
         <span id="goldDisplay">0</span>
       </div>
     </div>
@@ -1196,9 +1196,9 @@ html[data-theme="astral-nexus"] #ticks{
         <option value="Personal">Personal</option>
       </select>
       <select id="todoTier" class="sys-select" title="Priority & Reward">
-        <option value="low">Low (+15 XP / +5G)</option>
-        <option value="med" selected>Med (+30 XP / +10G)</option>
-        <option value="high">High (+60 XP / +25G)</option>
+        <option value="low">Low (+15 XP / +5 Coins)</option>
+        <option value="med" selected>Med (+30 XP / +10 Coins)</option>
+        <option value="high">High (+60 XP / +25 Coins)</option>
       </select>
       <input id="todoMins" type="number" min="1" class="sys-input" placeholder="Time limit (min)"><input id="todoDue" type="datetime-local" class="sys-input" aria-label="Due"><button type="submit" class="btn-primary">+ ADD</button>
     </form>
@@ -1216,9 +1216,9 @@ html[data-theme="astral-nexus"] #ticks{
     <form class="quest-form" id="dailyForm">
       <input type="text" id="dailyInput" class="sys-input" placeholder="Add recurring daily habit..." required>
       <select id="dailyXp" class="sys-select" title="Habit Reward">
-        <option value="15">Light (+15 XP / +5G)</option>
-        <option value="25" selected>Standard (+25 XP / +10G)</option>
-        <option value="40">Deep (+40 XP / +15G)</option>
+        <option value="15">Light (+15 XP / +5 Coins)</option>
+        <option value="25" selected>Standard (+25 XP / +10 Coins)</option>
+        <option value="40">Deep (+40 XP / +15 Coins)</option>
       </select>
       <button type="submit" class="btn-primary">+ ADD</button>
     </form>
@@ -1232,7 +1232,7 @@ html[data-theme="astral-nexus"] #ticks{
   <section id="tab-focus" class="sys-frame tab-panel">
     <div class="panel-header">
       <span class="panel-title">Deep Focus Session</span>
-      <span class="label-tiny">Complete session for XP & Gold</span>
+      <span class="label-tiny">Complete session for XP & Coins</span>
     </div>
 
     <div class="focus-box">
@@ -1264,15 +1264,16 @@ html[data-theme="astral-nexus"] #ticks{
   <section id="tab-shop" class="sys-frame tab-panel">
     <div class="panel-header">
       <span class="panel-title">Personal Reward Store</span>
-      <span class="label-tiny">Spend earned Gold guilt-free</span>
+      <span class="label-tiny">Spend earned Coins guilt-free</span>
     </div>
 
     <form class="quest-form" id="shopForm">
       <input type="text" id="shopInput" class="sys-input" placeholder="Custom reward (e.g., 1 hr gaming, iced coffee)..." required>
-      <input type="number" id="shopCost" class="sys-input" style="max-width:110px;" min="5" step="5" value="30" placeholder="Gold" required>
+      <input type="number" id="shopCost" class="sys-input" style="max-width:110px;" min="5" step="5" value="30" placeholder="Coins" required>
       <button type="submit" class="btn-primary">+ ITEM</button>
     </form>
 
+    <div id="rewardExtra"></div>
     <ul id="shopList" class="item-list"></ul>
   </section>
 
@@ -1394,6 +1395,7 @@ window.nativeSave=async function(name,text){
         d.done = false;
       });
       state.penalty = missed;
+      state.penaltyNoticeDismissed = false;
       state.missedHabits = missed ? state.dailies.filter(d => d.misses).map(d => d.text) : [];
       state.lastDate = today;
       saveState();
@@ -1486,7 +1488,7 @@ window.nativeSave=async function(name,text){
       const up = after.rank !== before.rank;
       popup(up ? "Rank up" : "Level up", `You reached level ${after.lvl}.` + (up ? `\nYou are now ${after.rank}-Rank.` : ""));
     } else if (xpDelta > 0) {
-      notify(`+${xpDelta} XP  |  +${goldDelta} GOLD`);
+      notify(`+${xpDelta} XP  |  +${goldDelta} COINS`);
     }
   }
 
@@ -1562,7 +1564,7 @@ window.nativeSave=async function(name,text){
             </div>
           </div>
           <div class="item-actions">
-            <span class="badge b-cyan">+${d.xp}XP / +${goldVal}G</span>
+            <span class="badge b-cyan">+${d.xp}XP / +${goldVal} Coins</span>
             <button type="button" class="btn-del" title="Delete">×</button>
           </div>
         `;
@@ -1592,6 +1594,7 @@ window.nativeSave=async function(name,text){
     // Shop
     const shopList = document.getElementById("shopList");
     shopList.innerHTML = "";
+    renderRewards();
     if (state.shop.length === 0) {
       shopList.innerHTML = `<li class="empty-state">Reward store is empty. Add custom rewards above.</li>`;
     } else {
@@ -1602,10 +1605,10 @@ window.nativeSave=async function(name,text){
         li.innerHTML = `
           <div class="item-info" style="flex:1;">
             <span class="item-title">${esc(item.name)}</span>
-            <span class="item-meta">Cost: ${item.cost} Gold</span>
+            <span class="item-meta">Cost: ${item.cost} Coins</span>
           </div>
           <div class="item-actions">
-            <button type="button" class="shop-buy-btn" ${canAfford ? "" : "disabled"}>REDEEM (${item.cost}G)</button>
+            <button type="button" class="shop-buy-btn" ${canAfford ? "" : "disabled"}>REDEEM (${item.cost} Coins)</button>
             <button type="button" class="btn-del" title="Delete">×</button>
           </div>
         `;
@@ -1614,10 +1617,11 @@ window.nativeSave=async function(name,text){
           state.gold -= item.cost;
           const lf = state.lifetime || (state.lifetime = {});
           lf.rewardsRedeemed = (lf.rewardsRedeemed || 0) + 1;
+          (state.rewardBag || (state.rewardBag = [])).push({ id: "b_" + Date.now(), name: item.name, cost: item.cost });
           syncHudAndLevel();
           saveState();
           render();
-          notify(`REDEEMED: ${item.name}`);
+          notify(`ADDED TO REWARD BAG: ${item.name}`);
         });
         li.querySelector(".btn-del").addEventListener("click", () => {
           state.shop = state.shop.filter(x => x.id !== item.id);
@@ -1628,6 +1632,63 @@ window.nativeSave=async function(name,text){
       });
     }
   }
+
+  // Reward bag, savings goal and history
+  function rewardMinutes(name) {
+    const m = String(name).match(/(\d+(?:\.\d+)?)\s*-?\s*(hours?|hrs?|h|minutes?|mins?|m)\b/i);
+    return m ? Math.round(m[1] * (m[2][0].toLowerCase() === "h" ? 60 : 1)) : 0;
+  }
+  function rewardAlarm(t, on) {
+    const LN = window.Capacitor?.isNativePlatform?.() && window.Capacitor.Plugins.LocalNotifications;
+    if (!LN || !t.alarmId) return;
+    const notifications = [{ id: t.alarmId }];
+    if (!on) { LN.cancel({ notifications }).catch(() => {}); return; }
+    LN.requestPermissions().then(p => {
+      if (p.display !== "granted") { alert("Turn on notifications for The System to get timer alerts."); return; }
+      return LN.schedule({ notifications: [{ id: t.alarmId, title: "Reward time is up", body: t.name, schedule: { at: new Date(t.endsAt), allowWhileIdle: true }, extra: { tab: "shop" } }] });
+    }).catch(e => alert("Could not set the timer alert: " + (e?.message || e)));
+  }
+  function finishReward(id) {
+    const t = (state.rewardBag || []).find(x => x.id === id);
+    if (!t) return;
+    rewardAlarm(t, false);
+    state.rewardBag = state.rewardBag.filter(x => x !== t);
+    (state.rewardHistory || (state.rewardHistory = [])).unshift({ name: t.name, cost: t.cost, at: Date.now() });
+    state.rewardHistory = state.rewardHistory.slice(0, 200);
+    saveState();
+    renderRewards();
+  }
+  function renderRewards() {
+    const box = document.getElementById("rewardExtra");
+    if (!box) return;
+    const bag = state.rewardBag || [], history = state.rewardHistory || [];
+    const month = history.filter(h => new Date(h.at).toDateString().slice(4, 7) === new Date().toDateString().slice(4, 7) && new Date(h.at).getFullYear() === new Date().getFullYear());
+    let html = "";
+    html += `<div class="panel-title">Reward Bag</div>`;
+    html += bag.length ? bag.map(t => {
+      const left = t.endsAt ? Math.max(0, Math.ceil((t.endsAt - Date.now()) / 1000)) : 0;
+      const label = t.endsAt ? (left ? `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")} left · Finish` : "Time's up · Finish") : rewardMinutes(t.name) ? `Use (${rewardMinutes(t.name)} min)` : "Use";
+      return `<div class="item-card"><div class="item-info" style="flex:1"><span class="item-title">${esc(t.name)}</span></div><button type="button" class="shop-buy-btn" data-use="${esc(t.id)}">${label}</button></div>`;
+    }).join("") : `<div class="item-meta">Redeem a reward and it waits here until you use it.</div>`;
+    if (month.length) html += `<details><summary>Enjoyed this month: ${month.length}</summary>${month.map(h => `<div class="item-meta">${new Date(h.at).toLocaleDateString()} · ${esc(h.name)}</div>`).join("")}</details>`;
+    box.innerHTML = html;
+    box.querySelectorAll("[data-use]").forEach(b => b.onclick = () => {
+      const t = state.rewardBag.find(x => x.id === b.dataset.use);
+      const mins = rewardMinutes(t.name);
+      if (mins && !t.endsAt) { t.endsAt = Date.now() + mins * 60000; t.alarmId = 3000000 + Math.floor(Date.now() / 1000) % 1000000; saveState(); renderRewards(); rewardAlarm(t, true); }
+      else finishReward(t.id);
+    });
+  }
+  setInterval(() => {
+    let running = false;
+    (state.rewardBag || []).forEach(t => {
+      if (!t.endsAt || t.rang) return;
+      running = true;
+      if (t.endsAt <= Date.now()) { t.rang = true; saveState(); if (typeof popup === "function") { popup("Reward time is up", t.name); window.badge?.(); } else notify(`TIME'S UP: ${t.name}`); }
+    });
+    const month = document.querySelector("#rewardExtra details");
+    if (running && !month?.open) renderRewards();
+  }, 1000);
 
   // Tabs
   document.querySelectorAll(".tab-btn").forEach(btn => {
@@ -1880,7 +1941,7 @@ window.nativeSave=async function(name,text){
     if (state.chestDate === getToday() || !state.dailies.every(d => d.done)) return;
     state.chestDate = getToday();
     grantRewards(50, 20);
-    popup("Daily quest complete", "Every habit done today.\nBonus: +50 XP, +20 gold.");
+    popup("Daily quest complete", "Every habit done today.\nBonus: +50 XP, +20 coins.");
   }
 
   function renderExtras() {
@@ -1961,9 +2022,6 @@ popup=function(title,text){
 
   function adjust() {
     let changed = false;
-    state.todos.forEach(t => {
-      if (!t.done && t.due && t.tier !== "high" && new Date(t.due) - Date.now() < 86400000) { t.tier = "high"; changed = true; }
-    });
     const past = Object.entries(state.steps).filter(([d]) => d < getToday()).sort().slice(-7);
     if (state.stepDate !== getToday() && past.length >= 3) {
       const avg = past.reduce((a, [, v]) => a + v, 0) / past.length;
@@ -2079,7 +2137,7 @@ popup=function(title,text){
 
     const _tAll = (window.ORV || []).filter(a => a.title), _tGot = _tAll.filter(a => (state.achievementsUnlocked || {})[a.id]).length;
     const _titlesBtnHtml = `<button type="button" id="openTitlesBtn" class="titles-nav-btn"><span>★ Titles</span><b>${_tGot} / ${_tAll.length} ›</b></button>`;
-    $("statsPage").innerHTML = _titlesBtnHtml + row("Level", recalcLevelFromXp(state.totalXp).lvl) + row("Rank", recalcLevelFromXp(state.totalXp).rank + "-Rank") + row("Total XP", state.totalXp) + row("Gold", state.gold)
+    $("statsPage").innerHTML = _titlesBtnHtml + row("Level", recalcLevelFromXp(state.totalXp).lvl) + row("Rank", recalcLevelFromXp(state.totalXp).rank + "-Rank") + row("Total XP", state.totalXp) + row("Coins", state.gold)
       + Object.entries(state.stats).map(([k, v]) => row(k, v)).join("")
       + "<h3>XP, last 14 days</h3>" + bars(days(14).map(d => state.log[d] || 0))
       + row("Tasks done (in list)", state.todos.filter(t => t.done).length) + row("Habits done today", `${state.dailies.filter(d => d.done).length}/${state.dailies.length}`)
@@ -2233,7 +2291,7 @@ render=function(){
   const sel=$("todoCat"),cur=sel.value;sel.replaceChildren(...Object.keys(cats()).map(c=>new Option(c,c)));sel.value=cur in cats()?cur:"General";
   each("todoList",state.todos,t=>edit([["text","Task",t.text],["cat","Category",t.cat,0,Object.keys(cats())],["tier","Priority",t.tier,0,["low","med","high"]],["mins","Minutes",t.mins||25,"number"],["due","Due",t.due||"","datetime-local"],["level","Difficulty",levelOf(t),0,LEVELS],["desc","Description (optional)",t.desc||"","textarea"]],v=>{if(t.done){bump(cats()[t.cat]||"Execution",-1);bump(cats()[v.cat]||"Execution",1);}Object.assign(t,v,{mins:+v.mins||25});}));
   each("dailyList",state.dailies,d=>edit([["text","Habit",d.text],["xp","XP",d.xp,0,["15","25","40"]],["note","Needs a comment",needsNote(d)?"yes":"no",0,["yes","no"]],["level","Difficulty",levelOf(d),0,LEVELS],["desc","Description (optional)",d.desc||"","textarea"]],v=>Object.assign(d,{text:v.text,xp:+v.xp,note:v.note,desc:v.desc,level:v.level})));
-  each("shopList",state.shop,s=>edit([["name","Reward",s.name],["cost","Gold cost",s.cost,"number"],["desc","Description (optional)",s.desc||"","textarea"]],v=>Object.assign(s,{name:v.name,cost:+v.cost,desc:v.desc})));
+  each("shopList",state.shop,s=>edit([["name","Reward",s.name],["cost","Coins cost",s.cost,"number"],["desc","Description (optional)",s.desc||"","textarea"]],v=>Object.assign(s,{name:v.name,cost:+v.cost,desc:v.desc})));
   each("gateList",state.gates,g=>edit([["name","Project",g.name],["steps","Steps, separated by commas",g.steps.map(x=>x.text).join(", ")],["due","Deadline",g.due||"","datetime-local"],["diff","Rank",g.diff||"D",0,Object.keys(GATE)],["desc","Description (optional)",g.desc||"","textarea"]],v=>{const names=v.steps.split(",").map(x=>x.trim()).filter(Boolean);if(!names.length)return;g.name=v.name;g.due=v.due;g.diff=v.diff;g.desc=v.desc;g.steps=names.map((text,i)=>({text,done:(g.steps.find(x=>x.text===text)||(names.length===g.steps.length&&g.steps[i])||{}).done||false}));}));
   $("moneyView").querySelectorAll("[data-medit]").forEach(btn=>{const i=+btn.dataset.medit,m=state.money[i];if(!m||m.type==="transfer")return;
     btn.onclick=e=>{e.stopPropagation();edit([["acct","Account",m.acct||accts()[0],0,accts()],["type","in = income, out = expense",m.type,0,["out","in"]],["amt","Amount",m.amt,"number"],["cat","Category",m.cat],["note","Note (optional)",m.note||""]],v=>Object.assign(m,{acct:v.acct,type:v.type,amt:+v.amt,cat:v.cat,note:v.note}));};});
@@ -2370,7 +2428,7 @@ if(!state.punishSince){state.punishSince=Date.now();saveState();}
 function punish(){
   const modal=$("modal");if(modal.classList.contains("show")||document.querySelector("dialog[open]"))return;
   const hit=[];let xp=0,gold=0;
-  const test=(x,name,loss)=>{if(!x.due||x.punished===x.due)return;if(Date.now()<Math.max(+new Date(x.due),state.punishSince)+GRACE)return;x.punished=x.due;hit.push(`${name}: −${loss.xp} XP, −${loss.gold} gold`);xp+=loss.xp;gold+=loss.gold;};
+  const test=(x,name,loss)=>{if(!x.due||x.punished===x.due)return;if(Date.now()<Math.max(+new Date(x.due),state.punishSince)+GRACE)return;x.punished=x.due;hit.push(`${name}: −${loss.xp} XP, −${loss.gold} coins`);xp+=loss.xp;gold+=loss.gold;};
   state.todos.forEach(t=>{if(!t.done&&!t.bonus)test(t,t.text,rewardOf(t));});
   /* Legacy gate penalties replaced by unified ScenarioSystem.evaluateScenarios() */
   if(!hit.length)return;
@@ -2450,7 +2508,7 @@ dialog .x{position:absolute;top:6px;right:8px;width:36px;height:36px;min-height:
 const bang=document.createElement("button");bang.id="bang";bang.type="button";bang.setAttribute("aria-label","Notifications");bang.innerHTML="!<b></b>";document.body.appendChild(bang);
 const when=v=>new Date(v).toLocaleString("en",{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});
 const missed=()=>[...state.todos.filter(t=>!t.done&&t.due&&new Date(t.due)<Date.now()).map(t=>({name:t.text,due:t.due})),...(state.scenarios||[]).filter(s=>s.status==="active"&&s.due&&new Date(s.due)<Date.now()&&!(s.objectives||[]).every(x=>x.done)).map(s=>({name:"Scenario: "+s.title,due:s.due}))];
-window.badge=()=>{const n=(state.notices||[]).filter(x=>!x.read).length||missed().length+(state.penalty?1:0);bang.querySelector("b").textContent=n||"";};
+window.badge=()=>{const n=(state.notices||[]).filter(x=>!x.read).length||missed().filter(x=>!(state.dismissedMissed||[]).includes(_missedKey(x))).length+(state.penalty&&!state.penaltyNoticeDismissed?1:0);bang.querySelector("b").textContent=n||"";};
 function _missedKey(x){return String(x.name||"")+"|"+String(x.due||"");}
 function renderNoticeBody(){
   const dismissed=Array.isArray(state.dismissedMissed)?state.dismissedMissed:[];
@@ -2491,7 +2549,7 @@ bang.onclick=()=>{
 };
 function info(t){
   const r=rewardOf(t);
-  const rows=[["Priority",{low:"Low",med:"Medium",high:"High"}[t.tier]],["Difficulty",levelOf(t)],["Category",t.cat],["Deadline",t.due?when(t.due):"None"],["Time limit",(t.mins||25)+" min"],["Reward",`+${r.xp} XP, +${r.gold} gold`],["Status",t.done?"Completed":t.due&&new Date(t.due)<Date.now()?"Missed":"Active"]];
+  const rows=[["Priority",{low:"Low",med:"Medium",high:"High"}[t.tier]],["Difficulty",levelOf(t)],["Category",t.cat],["Deadline",t.due?when(t.due):"None"],["Time limit",(t.mins||25)+" min"],["Reward",`+${r.xp} XP, +${r.gold} coins`],["Status",t.done?"Completed":t.due&&new Date(t.due)<Date.now()?"Missed":"Active"]];
   $("questBody").innerHTML=`<h3>${esc(t.text)}</h3>${t.desc?`<p>${esc(t.desc)}</p><br>`:""}<dl>${rows.map(([a,b])=>`<dt>${a}</dt><dd>${esc(String(b))}</dd>`).join("")}</dl>`;
   $("questDlg").showModal();
 }
@@ -2524,9 +2582,9 @@ function show(title,desc,rows){
   $("questBody").innerHTML=`<h3>${esc(title)}</h3>${desc?`<p>${esc(desc)}</p><br>`:""}<dl>${rows.map(([a,b])=>`<dt>${a}</dt><dd>${esc(String(b))}</dd>`).join("")}</dl>`;
   $("questDlg").showModal();
 }
-const task=t=>{const r=rewardOf(t);show(t.text,t.desc,[["Priority",{low:"Low",med:"Medium",high:"High"}[t.tier]],["Difficulty",levelOf(t)],["Category",t.cat],["Deadline",t.due?when(t.due):"None"],["Time limit",(t.mins||25)+" min"],["Reward",`+${r.xp} XP, +${r.gold} gold`],["Status",t.done?"Completed":t.due&&new Date(t.due)<Date.now()?"Missed":"Active"]]);};
+const task=t=>{const r=rewardOf(t);show(t.text,t.desc,[["Priority",{low:"Low",med:"Medium",high:"High"}[t.tier]],["Difficulty",levelOf(t)],["Category",t.cat],["Deadline",t.due?when(t.due):"None"],["Time limit",(t.mins||25)+" min"],["Reward",`+${r.xp} XP, +${r.gold} coins`],["Status",t.done?"Completed":t.due&&new Date(t.due)<Date.now()?"Missed":"Active"]]);};
 const habit=d=>show(d.text,d.desc,[["Difficulty",levelOf(d)],["Reward",`+${d.xp} XP`],["Streak",(d.streak||0)+" days"],["Comment",needsNote(d)?"Required":"Not needed"],["Today",d.done?"Completed":"Not done"]]);
-const gate=g=>{const r=GATE[g.diff]||GATE.D;show(g.name,g.desc,[["Difficulty",(g.diff||"D")+"-Rank"],["Deadline",g.due?when(g.due):"None"],["Progress",g.steps.filter(x=>x.done).length+" / "+g.steps.length],["Steps",g.steps.map(x=>(x.done?"✓ ":"• ")+x.text).join(", ")],["Reward",`+${r.xp} XP, +${r.gold} gold`]]);};
+const gate=g=>{const r=GATE[g.diff]||GATE.D;show(g.name,g.desc,[["Difficulty",(g.diff||"D")+"-Rank"],["Deadline",g.due?when(g.due):"None"],["Progress",g.steps.filter(x=>x.done).length+" / "+g.steps.length],["Steps",g.steps.map(x=>(x.done?"✓ ":"• ")+x.text).join(", ")],["Reward",`+${r.xp} XP, +${r.gold} coins`]]);};
 const shop=x=>show(x.name,x.desc,[["Cost",x.cost+" gold"],["You have",state.gold+" gold"]]);
 const money=m=>show(m.note||m.cat||"Entry",m.note&&m.cat?`Category: ${m.cat}`:"",[["Type",{in:"Income",out:"Expense",transfer:"Transfer"}[m.type]],["Amount",Number(m.amt||0).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2})],["Account",m.type==="transfer"?`${m.from} → ${m.to}`:m.acct||(state.accounts||["Cash"])[0]],["Date",m.date]]);
 const workout=r=>show(r.name,r.ex,[["Minutes",r.mins],["Times done",r.count||0],["Last done",r.last||"Never"]]);
@@ -2715,7 +2773,7 @@ $("suggestBtn").onclick=()=>{
 const base=render;render=function(){
   base();
   const label=li=>{if(li.querySelector(":scope>.bonusTitle"))return;li.classList.add("bonus");const h=document.createElement("div");h.className="bonusTitle";h.textContent="★ BONUS QUEST";li.prepend(h);};
-  [...$("todoList").children].forEach((li,i)=>{const t=state.todos[i];if(!t||!t.reward)return;const chip=[...li.querySelectorAll(".item-actions span")].find(c=>/XP/.test(c.textContent));if(chip)chip.textContent=`+${t.reward.xp}XP / +${t.reward.gold}G`;if(t.bonus)label(li);});
+  [...$("todoList").children].forEach((li,i)=>{const t=state.todos[i];if(!t||!t.reward)return;const chip=[...li.querySelectorAll(".item-actions span")].find(c=>/XP/.test(c.textContent));if(chip)chip.textContent=`+${t.reward.xp}XP / +${t.reward.gold} Coins`;if(t.bonus)label(li);});
   [...$("tdList").children].forEach(li=>{const n=li.querySelector("span");if(n&&state.todos.some(t=>t.bonus&&!t.done&&t.text===n.textContent))label(li);});
 };
 render();tickBonus();setInterval(tickBonus,20000);
@@ -3417,11 +3475,11 @@ Multi-Vault|Add a second account|You divided your reserves so one misfortune can
 Clearinghouse|Make your first transfer|Capital moved with purpose—water routed from overflow to thirst.|45|0|transfersDone:1
 In the Black|End a month with income above expenses|A quiet triumph: when the curtain fell, more stayed in the vault than left it.|140|60|surplus:1
 Three Months Solvent|Positive net in 3 months|Three seasons of surplus—the foundation of a sovereign house.|320|130|surplus:3
-Categorized Coin|Expenses in 5+ categories|You learned where your gold actually bleeds instead of blaming luck.|85|0|expCats:5
+Categorized Coin|Expenses in 5+ categories|You learned where your money actually bleeds instead of blaming luck.|85|0|expCats:5
 First Redemption|Redeem 1 reward|You traded earned merit for tangible warmth—proof that labor has a soul.|30|0|rewardsRedeemed:1
 Patron of Self|Redeem 10 rewards|Ten times you honored your own pact instead of starving your spirit in the name of duty.|150|0|rewardsRedeemed:10
-Golden Hoard|Hold 500 Gold at once|Five hundred glints of disciplined reserve catching the torchlight.|200|0|goldHeld:500
-Treasury Master|Hold 2,000 Gold at once|A vault heavy enough to buy silence from lesser storms.|500|0|goldHeld:2000|Steward of the Star Stream Coins
+Golden Hoard|Hold 500 Coins at once|Five hundred glints of disciplined reserve catching the torchlight.|200|0|goldHeld:500
+Treasury Master|Hold 2,000 Coins at once|A vault heavy enough to buy silence from lesser storms.|500|0|goldHeld:2000|Steward of the Star Stream Coins
 First Steps|Save steps once|The body's chronicle begins the moment you record a single honest stride.|20|0|stepsSaves:1
 Goal Breaker|Hit your step goal once|You met the distance the day demanded and refused to stop short.|50|20|goalHit:1
 Adaptive Pace|Let the step goal increase|Your threshold rose because your legs proved the old ceiling was too low.|60|0|goalUp:1
@@ -3490,7 +3548,7 @@ function next(){
   const d=$("orvDlg");if(d.open||!queue.length)return;
   if(document.querySelector("dialog[open]")){setTimeout(next,1200);return;}
   const a=queue.shift();
-  $("orvBody").innerHTML=`<p class="orvTag">[Sub-scenario Achievement Confirmed]</p><h3>${esc(a.name)}</h3><span class="pill">${rarity(a)}</span><p style="margin:10px 0">The incarnation has satisfied the condition: ${esc(a.cond)}.</p><p><i>${esc(a.lore)}</i></p><p style="margin-top:10px;color:#f5d061">+${a.xp} XP${a.gold?`, +${a.gold} Gold`:""}</p>${a.title?`<p class="orvTag">[System Message] A new Title has been granted: ${esc(a.title)}</p>`:""}`;
+  $("orvBody").innerHTML=`<p class="orvTag">[Sub-scenario Achievement Confirmed]</p><h3>${esc(a.name)}</h3><span class="pill">${rarity(a)}</span><p style="margin:10px 0">The incarnation has satisfied the condition: ${esc(a.cond)}.</p><p><i>${esc(a.lore)}</i></p><p style="margin-top:10px;color:#f5d061">+${a.xp} XP${a.gold?`, +${a.gold} Coins`:""}</p>${a.title?`<p class="orvTag">[System Message] A new Title has been granted: ${esc(a.title)}</p>`:""}`;
   d.showModal();window.sfx&&sfx("popup");
 }
 $("orvOk").onclick=()=>$("orvDlg").close();$("orvDlg").addEventListener("close",()=>setTimeout(next,350));
@@ -3516,7 +3574,7 @@ function draw(){
   const got=state.achievementsUnlocked||{},f=orvSelectedCat;if(window.syncHudAndLevel)syncHudAndLevel();else eq.textContent=state.equippedTitle||"";
   if(!$("tab-ach").offsetParent)return;
   $("orvHead").textContent=`// TITLES & ACHIEVEMENTS ${Object.keys(got).length} / 125`;
-  $("orvList").innerHTML=DATA.filter(a=>f==="All"||a.sec===f).map(a=>`<div class="orv${got[a.id]?" got":""}"><span class="pill">${rarity(a)}</span> <b>${got[a.id]?"★ ":""}${esc(a.name)}</b><br><small>${esc(a.cond)}</small><br><small><i>${esc(a.lore)}</i></small><br><small>+${a.xp} XP${a.gold?`, +${a.gold} Gold`:""}${got[a.id]?" · "+new Date(got[a.id]).toLocaleDateString():""}</small>${a.title&&got[a.id]?`<br><button type="button" class="btn-ghost" data-t="${esc(a.title)}">${state.equippedTitle===a.title?"Equipped":"Equip"}: ${esc(a.title)}</button>`:""}</div>`).join("");
+  $("orvList").innerHTML=DATA.filter(a=>f==="All"||a.sec===f).map(a=>`<div class="orv${got[a.id]?" got":""}"><span class="pill">${rarity(a)}</span> <b>${got[a.id]?"★ ":""}${esc(a.name)}</b><br><small>${esc(a.cond)}</small><br><small><i>${esc(a.lore)}</i></small><br><small>+${a.xp} XP${a.gold?`, +${a.gold} Coins`:""}${got[a.id]?" · "+new Date(got[a.id]).toLocaleDateString():""}</small>${a.title&&got[a.id]?`<br><button type="button" class="btn-ghost" data-t="${esc(a.title)}">${state.equippedTitle===a.title?"Equipped":"Equip"}: ${esc(a.title)}</button>`:""}</div>`).join("");
 }
 $("orvList").onclick=e=>{const b=e.target.closest("[data-t]");if(!b)return;state.equippedTitle=state.equippedTitle===b.dataset.t?"":b.dataset.t;syncHudAndLevel();saveState();draw();if(window.drawTitles)window.drawTitles();};
 addEventListener("click",e=>{
@@ -4386,9 +4444,9 @@ setCard.innerHTML=`
   <div class="codex-block">
     <h4>Quest, Habit & Scenario Tiers</h4>
     <ul>
-      <li><b>Tasks:</b> Low (+15 XP / +5G), Med (+30 XP / +10G), High (+60 XP / +25G). Tasks due within 24h auto-escalate to High priority.</li>
-      <li><b>Daily Habits:</b> Light (+15 XP), Standard (+25 XP), Deep (+40 XP). Gold scales at ~XP ÷ 2.5 (min 5G). Completing all habits awards a daily chest (+50 XP / +20G).</li>
-      <li><b>Scenarios:</b> Easy (+80 XP/+35G), Normal (+180/+80G), Hard (+300/+140G), Extreme (+500/+240G).</li>
+      <li><b>Tasks:</b> Low (+15 XP / +5 Coins), Med (+30 XP / +10 Coins), High (+60 XP / +25 Coins). You choose the priority, and it stays as you set it.</li>
+      <li><b>Daily Habits:</b> Light (+15 XP), Standard (+25 XP), Deep (+40 XP). Coins scales at ~XP ÷ 2.5 (min 5 Coins). Completing all habits awards a daily chest (+50 XP / +20 Coins).</li>
+      <li><b>Scenarios:</b> Easy (+80 XP/+35 Coins), Normal (+180/+80 Coins), Hard (+300/+140 Coins), Extreme (+500/+240 Coins).</li>
       <li><b>Difficulty Tags:</b> Easy, Medium, Hard, Very Hard, Extremely Hard.</li>
       <li><b>Stat Weights:</b> Categories feed <b>Focus</b>, <b>Discipline</b>, <b>Intellect</b>, <b>Execution</b>, and <b>Vitality</b>. A single category can boost multiple stats at once.</li>
     </ul>
@@ -4397,10 +4455,10 @@ setCard.innerHTML=`
   <div class="codex-block">
     <h4>Economy, Focus Timers & Penalties</h4>
     <ul>
-      <li><b>Economy:</b> Earn Gold from quests, habits, Scenarios, focus sessions, and achievements. Redeem Gold guilt-free in the Rewards store.</li>
+      <li><b>Economy:</b> Earn Coins from quests, habits, Scenarios, focus sessions, and achievements. Redeem Coins guilt-free in the Rewards store.</li>
       <li><b>Focus Timers:</b> 15m (+20 XP), 25m (+35 XP), 45m (+65 XP). Timers use <code>Date.now()</code> timestamps and Screen Wake Lock so sleeping your phone never drifts progress.</li>
-      <li><b>Deadlines & Penalty Quest:</b> Overdue tasks trigger warnings and a 3-day grace window before deducting their reward value. Overdue Scenarios can also cost XP and Gold. Missing a daily habit activates a Penalty Quest (finish 1 focus session today or lose 50 XP at day rollover).</li>
-      <li><b>Bonus Quests:</b> Timed optional side-scenarios appear periodically on Home for extra XP and Gold.</li>
+      <li><b>Deadlines & Penalty Quest:</b> Overdue tasks trigger warnings and a 3-day grace window before deducting their reward value. Overdue Scenarios can also cost XP and Coins. Missing a daily habit activates a Penalty Quest (finish 1 focus session today or lose 50 XP at day rollover).</li>
+      <li><b>Bonus Quests:</b> Timed optional side-scenarios appear periodically on Home for extra XP and Coins.</li>
     </ul>
     <div class="codex-lore">“Red ink is not cruelty—it is the contract keeping the reader awake when the night grows comfortable.”</div>
   </div>
@@ -4723,7 +4781,7 @@ const HIDDEN=[
   {id:"sovereign_step",name:"E-Rank Awakening",trigger:"Reach Level 10 (E-Rank)",xp:110,coins:45,lore:"“The lowest rung is behind you; the channel remembers your name.”"}
 ];
 
-const curUnit=()=>ensureOrv().useCoins?"COINS":"GOLD";
+const curUnit=()=>"COINS";
 
 // --- Channel Viewers & Probability ---
 function calcViewers(){
@@ -4889,7 +4947,7 @@ function syncOrvHomeBar(){
   // Optional Coins label swap
   const goldSpan=document.getElementById("goldDisplay");
   if(goldSpan && goldSpan.previousElementSibling){
-    goldSpan.previousElementSibling.textContent=o.useCoins?"COINS:":"GOLD:";
+    goldSpan.previousElementSibling.textContent="COINS:";
   }
 
   // Fable line under #equipped
@@ -4990,9 +5048,9 @@ function renderOrvPane(){
   if(activeOrvPane==="sponsor"){
     box.innerHTML=`
       <div class="orv-card">
-        <h4>Display Currency <span>${o.useCoins?"COINS":"GOLD"}</span></h4>
-        <p>Toggle between classic <b>Gold</b> and ORV <b>Coins</b> across the HUD. Constellation donations earned so far: <b>+${o.donationCoins}</b>.</p>
-        <div class="orv-actions"><button type="button" class="btn-ghost" id="toggleCoinsBtn">Switch to ${o.useCoins?"GOLD":"COINS"}</button></div>
+        <h4>Currency <span>COINS</span></h4>
+        <p>Constellation donations earned so far: <b>+${o.donationCoins}</b>.</p>
+        
       </div>`+
       (()=>{
         const lvl=(typeof recalcLevelFromXp==="function")?recalcLevelFromXp(state.totalXp||0).lvl:1;
@@ -5054,6 +5112,7 @@ function renderOrvPane(){
             </div>
             <div class="const-body">
               <p class="const-buff">◈ ${esc(sp.buff)}</p>
+              <p class="const-buff">◈ Donates Coins for ${esc(window.sponsorNote?.(sp.id) || "")}</p>
               <div class="orv-lore">${esc(sp.lore)}</div>
               <div class="sp-req-list">${req.list.map(r=>`<div class="sp-req-row ${r.ok?"ok":"no"}">${r.ok?"✓":"○"} ${esc(r.label)}</div>`).join("")}</div>
               <div class="orv-actions"><button type="button" class="${on?"btn-ghost":"btn-primary"}" data-sponsor="${sp.id}"${canAct?"":" disabled"}>${on?(cdDays>0?`Locked (${cdDays}d cd)`:"Release Sponsor"):cdDays>0?`Cooldown (${cdDays}d)`:locked?"Requirements Not Met":"Sign Contract"}</button></div>
@@ -5061,7 +5120,7 @@ function renderOrvPane(){
           </div>`;
         }).join("");
       })();
-    document.getElementById("toggleCoinsBtn").onclick=()=>{
+    (document.getElementById("toggleCoinsBtn")||{}).onclick=()=>{
       o.useCoins=!o.useCoins;saveState();syncOrvHomeBar();renderOrvPane();
     };
     box.querySelectorAll("[data-sponsor]").forEach(b=>b.onclick=()=>{
@@ -6523,10 +6582,10 @@ function topics(view){
 codex.insertAdjacentHTML("beforeend",
   block("Visual Themes",["Pick a look under Settings → Visual Themes: Default System, Astral Nexus (celestial ORV + antique gold harmony), or Constellation (Dark or Light).","The Constellation themes use a star-and-orbit menu button with a celestial ring around the wheel."],"The sky changes its robes; the scenario beneath it stays the same.")+
   block("System Oracle",["Open it from the menu ball. It recommends next actions and answers from your own saved data, offline.","Type <b>/</b> to see commands and what can follow them; <b>/help</b> lists them all. Fitness and wallet commands show a preview before applying.","Local AI is optional and needs a model server running; otherwise the built-in Oracle answers."],"Ask, and the story turns a page toward you.")+
-  block("Titles & Achievements",["125 achievements under User → Awards, each with lore, XP and sometimes gold.","Some grant Titles that you can equip under your name.","Progress is kept for your lifetime, and each reward is paid once."],"A title is a scar the constellations can read.")+
+  block("Titles & Achievements",["125 achievements under User → Awards, each with lore, XP and sometimes coins.","Some grant Titles that you can equip under your name.","Progress is kept for your lifetime, and each reward is paid once."],"A title is a scar the constellations can read.")+
   block("Viewers & Probability",["<b>Viewers</b> grow with your level, best habit streak, cleared Scenarios, Fables, a Sponsor and your combo.","<b>Probability</b> rises with overdue, soon-due and high-priority tasks, unfinished Hard or Extreme Scenarios and an active penalty. At 75% or more it is Strained."],"An audience gathers where the outcome is uncertain.")+
   block("Constellation Sponsors",["<b>Prisoner of the Golden Headband:</b> +15% XP on Fitness and Vitality quests.","<b>Radiant Judge of the Sacred Flame:</b> +15% XP on Habits and Discipline.","<b>Secretive Plotter:</b> +15% XP on Focus, Study and Intellect.","<b>Sovereign of the Obsidian Comet:</b> +15% XP on High-priority quests and Scenarios.","<b>Queen of the Darkest Spring:</b> +10% XP on all quests, with an extra coin chance."],"All Constellation contracts require Level 45+, 20+ quests (or 3+ Scenarios), a Sponsor-specific trial, and lock for 14 days once signed.")+
-  block("Stigmas",["9 Stigmas across <b>Common, Rare, Epic & Legendary</b> tiers with fixed day limits, anti-spam cooldowns, and rank/quest unlock requirements.","<b>Common:</b> ORV Viewpoint (Lv.3, 25G, 2d), Bookmarks (Lv.5, 60G, 3d), Way of the Wind (Lv.6, 55G, 3d).","<b>Rare:</b> Sage's Eye (Lv.8, 80G, 4d), Transmission (Lv.10 & 5d streak, 120G, 7d), Fourth Wall (Lv.12 & 10 quests, 140G, 5d).","<b>Epic & Legendary:</b> Incarnation's Resolve (Lv.15 & 20 quests, 180G, 5d), Absolute Throne (Lv.20 & 35 quests, 300G, 7d), Star Stream Patronage (Lv.25 & 50 quests, 500G, 14d)."],"Power borrowed from the Star Stream must be earned and paced.")+
+  block("Stigmas",["9 Stigmas across <b>Common, Rare, Epic & Legendary</b> tiers with fixed day limits, anti-spam cooldowns, and rank/quest unlock requirements.","<b>Common:</b> ORV Viewpoint (Lv.3, 25 Coins, 2d), Bookmarks (Lv.5, 60 Coins, 3d), Way of the Wind (Lv.6, 55 Coins, 3d).","<b>Rare:</b> Sage's Eye (Lv.8, 80 Coins, 4d), Transmission (Lv.10 & 5d streak, 120 Coins, 7d), Fourth Wall (Lv.12 & 10 quests, 140 Coins, 5d).","<b>Epic & Legendary:</b> Incarnation's Resolve (Lv.15 & 20 quests, 180 Coins, 5d), Absolute Throne (Lv.20 & 35 quests, 300 Coins, 7d), Star Stream Patronage (Lv.25 & 50 quests, 500 Coins, 14d)."],"Power borrowed from the Star Stream must be earned and paced.")+
   block("Fables",["Each acquired Fable grants a distinct active perk when equipped—ranging from +10–12% category XP (Fitness, Focus, Scenarios) to +10–15% Coin boosts, tip chance bonuses, or comeback XP.","<span id='fableList'></span>"],"What you repeat becomes what is told about you.")+
   block("Recurring Schedules",["Repeat quests daily, on chosen weekdays, a number of times a week or month, on a day of the month, or yearly."],"Some scenarios return until you master them.")+
   block("Bonus & Suggested Quests",["300 light activities dynamically harmonized with your <b>Player Profile</b> (goals, focus areas, and constraints to avoid).","<b>Update Log (v74):</b> Fixed Notifications Clear All, aligned Sub-Scenarios to your exact Rank/Level & local generation start time (no 8 AM default), added 9 tiered Stigmas with fixed durations/cooldowns, unique perks for all 8 Fables, razor-sharp Astral Nexus Vortex/Orrery art, and a cleaner Fitness AI Generator.","<b>Bonus quests</b> arrive at random, expire if not accepted and carry a time limit.","<b>Suggested quests</b> fit the minutes and category you pick."],"Side stories have a habit of becoming the main one."));
@@ -7292,7 +7351,7 @@ body[data-page=home] #tab-todos{
       state.gold = Math.max(0, (state.gold || 0) - totalPenGold);
       state.penalty = true;
       if(typeof popup === "function"){
-        popup("⚠ Missed Recurring Task Penalty", `${missedCount} overdue recurring occurrence(s) marked MISSED.\nPenalty applied once: -${totalPenXp} XP, -${totalPenGold} Gold.`);
+        popup("⚠ Missed Recurring Task Penalty", `${missedCount} overdue recurring occurrence(s) marked MISSED.\nPenalty applied once: -${totalPenXp} XP, -${totalPenGold} Coins.`);
       }
     }
 
@@ -7892,7 +7951,7 @@ body[data-page=home] #tab-todos{
       state.totalXp = Math.max(0, (state.totalXp || 0) - penXp);
       state.gold = Math.max(0, (state.gold || 0) - penGold);
       if(typeof popup === "function"){
-        popup("⚠ Scenario Expired", `${expiredCount} overdue Scenario(s) expired.\nPenalty applied once: -${penXp} XP, -${penGold} Gold.`);
+        popup("⚠ Scenario Expired", `${expiredCount} overdue Scenario(s) expired.\nPenalty applied once: -${penXp} XP, -${penGold} Coins.`);
       }
     }
 
@@ -7914,7 +7973,7 @@ body[data-page=home] #tab-todos{
     if(typeof grantRewards === "function") grantRewards(sc.xp || 0, sc.gold || 0, "Execution");
     state.scenarioHistory.unshift({ id: sc.id, title: sc.title, type: sc.type, difficulty: sc.difficulty, status: "completed", date: localDateStr(new Date()), xp: sc.xp, gold: sc.gold });
     if(typeof showOrvGoldPopup === "function"){
-      showOrvGoldPopup(sc.title, "“The chapter closes in gold ink; the Star Stream records your feat.”", `+${sc.xp} XP · +${sc.gold} Gold`, { tag:"[Scenario Cleared]", badge: sc.difficulty, cond:"All objectives completed before deadline" });
+      showOrvGoldPopup(sc.title, "“The chapter closes in gold ink; the Star Stream records your feat.”", `+${sc.xp} XP · +${sc.gold} Coins`, { tag:"[Scenario Cleared]", badge: sc.difficulty, cond:"All objectives completed before deadline" });
     }
     saveState();
     if(typeof render === "function") render();
@@ -8264,10 +8323,10 @@ body[data-page=home] #tab-todos{
             <input id="scDesc" class="sys-input" placeholder="Description (optional)" value="${escHtml(_m.desc)}">
             <div class="orv-form-row">
               <select id="scDiff" class="sys-select">
-                <option value="Easy"${_m.diff==="Easy"?" selected":""}>Easy (+80 XP / +35 G)</option>
-                <option value="Normal"${_m.diff==="Normal"?" selected":""}>Normal (+180 XP / +80 G)</option>
-                <option value="Hard"${_m.diff==="Hard"?" selected":""}>Hard (+300 XP / +140 G)</option>
-                <option value="Extreme"${_m.diff==="Extreme"?" selected":""}>Extreme (+500 XP / +240 G)</option>
+                <option value="Easy"${_m.diff==="Easy"?" selected":""}>Easy (+80 XP / +35 Coins)</option>
+                <option value="Normal"${_m.diff==="Normal"?" selected":""}>Normal (+180 XP / +80 Coins)</option>
+                <option value="Hard"${_m.diff==="Hard"?" selected":""}>Hard (+300 XP / +140 Coins)</option>
+                <option value="Extreme"${_m.diff==="Extreme"?" selected":""}>Extreme (+500 XP / +240 Coins)</option>
               </select>
               <input id="scDurationDays" type="number" min="1" step="1" class="sys-input" placeholder="Time Limit (days)" title="Allowed duration in days" value="${escHtml(_m.timeLimitDays)}">
             </div>
@@ -8797,7 +8856,7 @@ body[data-page=home] #tab-todos{
       const ok = _clr.apply(this, arguments);
       if(ok && sc){
         addLog("Scenario", `Cleared ${sc.type==="sub"?"Sub-Scenario":"Main Scenario"} "${sc.title}".`, "scclr:"+id);
-        addLog("Reward", `+${sc.xp||0} XP / +${sc.gold||0} Gold earned for clearing "${sc.title}".`, "scrwd:"+id);
+        addLog("Reward", `+${sc.xp||0} XP / +${sc.gold||0} Coins earned for clearing "${sc.title}".`, "scrwd:"+id);
       }
       return ok;
     };
@@ -9170,7 +9229,7 @@ html[data-theme="astral-nexus"] :is(#rankText,.rank){color:#dcc084!important;tex
       ];
       return {
         cap: "scenario",
-        text: `[Stage 1 — Analyze]\nGoal detected: "${topic}". Active Scenarios: ${ctx.activeScens.length}.\n\n[Stage 2 — Proposal: Main Scenario]\nTitle: ${sugTitle}\nDifficulty: Normal (+180 XP / +80 Gold)\nSuggested Deadline: +7 days\nObjectives:\n${objs.map((o, i) => `  ${i+1}. ${o}`).join("\n")}\n\n[Stage 3 — Execute]\nApprove below to add this Scenario to Star Stream → Scenarios.`,
+        text: `[Stage 1 — Analyze]\nGoal detected: "${topic}". Active Scenarios: ${ctx.activeScens.length}.\n\n[Stage 2 — Proposal: Main Scenario]\nTitle: ${sugTitle}\nDifficulty: Normal (+180 XP / +80 Coins)\nSuggested Deadline: +7 days\nObjectives:\n${objs.map((o, i) => `  ${i+1}. ${o}`).join("\n")}\n\n[Stage 3 — Execute]\nApprove below to add this Scenario to Star Stream → Scenarios.`,
         proposal: { type: "create_scenario", title: sugTitle, desc: topic, difficulty: "Normal", objectives: objs }
       };
     }
@@ -13041,6 +13100,7 @@ html[data-theme="astral-nexus"] .rw-sug-box {
         const xp = Math.max(10, Math.round(mins * 1.4));
         const gold = Math.round(xp / 2.5);
         if (typeof grantRewards === "function") grantRewards(xp, gold);
+        window.sponsorPay?.("focus", "f:" + Date.now(), Math.min(18, Math.max(6, Math.round(mins * 0.4))), "focus session");
         if (typeof bump === "function") bump("Focus", 1);
         state.focusCount = (state.focusCount || 0) + 1;
         if (window.onFocus) window.onFocus(mins);
@@ -13049,7 +13109,7 @@ html[data-theme="astral-nexus"] .rw-sug-box {
         if (typeof syncHudAndLevel === "function") syncHudAndLevel();
         saveState();
         if (typeof render === "function") render();
-        notifySys("Focus Session Complete", `Focus block finished (+${xp} XP, +${gold} Gold). Time for a break!`, "focus");
+        notifySys("Focus Session Complete", `Focus block finished (+${xp} XP, +${gold} Coins). Time for a break!`, "focus");
       } else {
         notifySys("Break Complete", `${phaseLabel(finishedPhase)} finished. Ready for the next Focus Session?`, "focus");
       }
@@ -13407,7 +13467,7 @@ html[data-theme="astral-nexus"] .rw-sug-box {
   // =========================================================================
   function buildProfileRewardSuggestions() {
     const prof = (typeof window.getOracleProfile === "function") ? window.getOracleProfile() : {};
-    const existing = new Set((Array.isArray(state.shop) ? state.shop : []).map(i => String(i.text || "").trim().toLowerCase()));
+    const existing = new Set((Array.isArray(state.shop) ? state.shop : []).map(i => String(i.name || i.text || "").trim().toLowerCase()));
     const gold = Number(state.gold || 0);
     const maxGold = gold >= 120 ? 150 : gold >= 60 ? 80 : 50;
 
@@ -13456,7 +13516,7 @@ html[data-theme="astral-nexus"] .rw-sug-box {
           <div class="rw-sug-item">
             <div class="rw-sug-meta">
               <b>${escS(s.text)}</b>
-              <small>${escS(s.cat)} · ${s.cost} Gold</small>
+              <small>${escS(s.cat)} · ${s.cost} Coins</small>
             </div>
             <button type="button" class="btn-ghost pv-mini-btn" data-rw-add="${i}">+ Add</button>
           </div>`).join("") : `<div style="font-size:12px;color:var(--text-muted)">All current suggestions are already in your store. Add a custom reward above!</div>`}
@@ -13467,7 +13527,7 @@ html[data-theme="astral-nexus"] .rw-sug-box {
         const s = sugs[+btn.dataset.rwAdd];
         if (!s) return;
         state.shop = Array.isArray(state.shop) ? state.shop : [];
-        state.shop.push({ text: s.text, cost: s.cost, tier: "low", level: "Easy" });
+        state.shop.push({ id: "s_" + Date.now(), name: s.text, cost: s.cost, tier: "low", level: "Easy" });
         saveState();
         if (typeof notify === "function") notify(`Added reward: ${s.text}`);
         if (typeof render === "function") render();
@@ -13530,7 +13590,7 @@ html[data-theme="astral-nexus"] .rw-sug-box {
         "<p><b>How to use:</b> Open the Menu Ball → <b>Providence</b>. Create goals, register milestones, link existing Scenarios/Objectives/Quests, and mark a goal Completed manually when ready. Use <b>Archive</b> to move finished or paused goals into the compact <b>Archived</b> view—you can restore them anytime without losing history.</p>") +
       mk("cxFocus", "Focus & Pomodoro Timer",
         "<p><b>What it is:</b> Deep work timer supporting both Standard presets (15/25/45m) and configurable Pomodoro cycles.</p>" +
-        "<p><b>How it works:</b> Alternates Focus Sessions with Short/Long Breaks, tracks completed focus rounds, persists target timestamps in local storage so background tabs catch up reliably, and awards XP/Gold only when Focus Sessions finish.</p>") +
+        "<p><b>How it works:</b> Alternates Focus Sessions with Short/Long Breaks, tracks completed focus rounds, persists target timestamps in local storage so background tabs catch up reliably, and awards XP/Coins only when Focus Sessions finish.</p>") +
       mk("cxRem", "Daily Input Reminders & Notifications",
         "<p><b>What it is:</b> Recurring daily reminders for Wallet transactions, Today's steps, and custom manual entries inside <b>Settings → Notifications & Push</b>.</p>" +
         "<p><b>How it works:</b> Fires once per day per reminder (no duplicates) with click-to-open navigation. Closed-app OS alerts require Web Push + an external trigger configured with the VAPID keys section.</p>") +
@@ -13539,7 +13599,7 @@ html[data-theme="astral-nexus"] .rw-sug-box {
         "<p><b>Scheduling:</b> Supports Start Date, optional Start Time, Deadline Date, optional Deadline Time, and Time Limit measured in <b>days</b>. Warns when a custom deadline conflicts with the duration in days, and displays elapsed/remaining days without resetting objective progress on edit.</p>") +
       mk("cxWalletSteps", "Wallet, Steps & Rewards Store",
         "<p><b>Wallet & Steps:</b> Tracks accounts, transfers, income/expenses, and your daily step goal.</p>" +
-        "<p><b>Rewards Store:</b> Spend earned Gold on custom rewards. Expand <b>Suggested Rewards from Your Profile</b> for optional, budget-aware ideas drawn only from your saved Player Profile.</p>") +
+        "<p><b>Rewards Store:</b> Spend earned Coins on custom rewards. Expand <b>Suggested Rewards from Your Profile</b> for optional, budget-aware ideas drawn only from your saved Player Profile.</p>") +
       `<div class="codex-cat-hdr">Version &amp; Changelog</div>` +
       mk("cxVer", `System Version & Changelog (v${window.APP_VERSION})`,
         window.APP_CHANGELOG.map(c => `<p><b>v${escS(c.ver)}</b> (${escS(c.date)} · ${escS(c.type)}): ${escS(c.notes)}</p>`).join(""));
@@ -13958,6 +14018,7 @@ html[data-theme="constellation-light"] #tab-calendar .gcal-item { background: rg
         `).join("") : `<div style="font-size:12.5px;color:var(--text-muted);padding:4px 0">Nothing scheduled on this date yet.</div>`}
         <form id="gcalAddForm" class="gcal-quick-add">
           <input id="gcalAddText" class="sys-input" placeholder="Add quest for ${escC(calSelIso)}..." required>
+          <select id="gcalAddTier" class="sys-select" aria-label="Priority"><option value="low">Low</option><option value="med" selected>Med</option><option value="high">High</option></select>
           <button type="submit" class="btn-primary pv-mini-btn">Add</button>
         </form>
       </div>
@@ -14017,7 +14078,7 @@ html[data-theme="constellation-light"] #tab-calendar .gcal-item { background: rg
       e.preventDefault();
       const txt = root.querySelector("#gcalAddText").value.trim();
       if (!txt) return;
-      state.todos.push({ text: txt, done: false, diff: "normal", xp: 30, gold: 10, due: calSelIso + "T23:59" });
+      state.todos.push({ id: "c_" + Date.now(), text: txt, cat: "General", tier: root.querySelector("#gcalAddTier").value, mins: 25, done: false, due: calSelIso + "T23:59" });
       if (typeof saveState === "function") saveState();
       if (typeof render === "function") render();
       if (typeof window.syncCapWarnings === "function") setTimeout(window.syncCapWarnings, 80);
@@ -14268,5 +14329,79 @@ html[data-theme="constellation-light"] #tab-calendar .gcal-item { background: rg
 </script>
 
 <script src="capacitor-notify-bridge.js"></script>
+<style id="reward-layout">
+#shopList .item-card,#rewardExtra .item-card{display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:8px!important}
+#shopList .item-card>.item-info,#rewardExtra .item-card>.item-info{flex:1 0 100%!important;min-width:0!important}
+#shopList .item-card>.item-info{padding-right:40px}
+#shopList .item-title,#rewardExtra .item-title{display:block;word-break:normal;overflow-wrap:anywhere}
+#shopList .item-actions{display:flex!important;flex:1 0 100%;align-items:center;gap:8px}
+#shopList .shop-buy-btn{flex:1}
+#rewardExtra .item-card{margin:8px 0}
+#rewardExtra .shop-buy-btn{width:100%}
+#rewardExtra .panel-title{display:block;margin-top:12px}
+</style>
+<script id="sponsor-donations">
+// A contracted sponsor donates coins for completions that match its type.
+(() => {
+  const TYPES = {
+    golden: { note: "fitness and health quests, workouts and step goals", re: /\b(fit|vital|step|walk|run|gym|work ?out|exercise|health)/i, kinds: ["workout", "steps"] },
+    uriel: { note: "daily habits, and home or discipline quests", re: /\b(habit|daily|discipline|tidy|home|routine|clean|morning)/i, kinds: ["habit"] },
+    plotter: { note: "focus sessions, and study or planning quests", re: /\b(focus|study|learn|read|code|intellect|calm|plan|journal)/i, kinds: ["focus"] },
+    dragon: { note: "Scenarios, High-priority quests and work quests", re: /\b(boss|project|work\b|exec)/i, kinds: ["scenario"], high: true },
+    queen: { note: "anything you complete, at half the amount", all: true }
+  };
+  const TASK = { low: 5, med: 10, high: 20 }, HABIT = { 15: 5, 25: 8, 40: 12 }, SCEN = { Easy: 25, Normal: 50, Hard: 90, Extreme: 150 };
+  const amounts = "Low 5, Med 10, High 20; habits 5 to 12; Scenarios 25 to 150; workout 15, step goal 10, focus 6 to 18";
+  window.sponsorNote = id => TYPES[id] ? `${TYPES[id].note} (${amounts}${id === "queen" ? ", halved" : ""})` : "";
+
+  window.sponsorPay = (kind, key, base, text, high) => {
+    const paid = state.sponsorPaid || (state.sponsorPaid = {});
+    if (key in paid) return;
+    const id = state.orv && state.orv.sponsor, t = TYPES[id];
+    const match = t && (t.all || (t.kinds || []).includes(kind) || (t.high && high) || (t.re && t.re.test(text)));
+    const coins = match ? Math.max(1, Math.round(base * (t.all ? 0.5 : 1))) : 0;
+    paid[key] = coins;
+    if (coins) {
+      state.gold = (Number(state.gold) || 0) + coins;
+      state.orv.donationCoins = (state.orv.donationCoins || 0) + coins;
+      (state.notices || (state.notices = [])).unshift({ title: "Sponsor donation", text: `+${coins} Coins: ${text.trim() || kind}`, time: Date.now(), read: false });
+      state.notices.length = Math.min(state.notices.length, 30);
+      const el = document.getElementById("toast");
+      if (el) { el.textContent = `Your sponsor donated +${coins} Coins`; el.classList.add("show"); setTimeout(() => el.classList.remove("show"), 2300); }
+    }
+    saveState(); render(); window.badge?.();
+  };
+
+  function undo(key) {
+    const paid = state.sponsorPaid;
+    if (!(key in paid)) return;
+    const coins = paid[key];
+    delete paid[key];
+    if (coins) {
+      state.gold = Math.max(0, state.gold - coins);
+      state.orv.donationCoins = Math.max(0, (state.orv.donationCoins || 0) - coins);
+    }
+    saveState(); render();
+  }
+
+  function scan() {
+    const first = !state.sponsorPaid;
+    const today = getToday(), stats = state.cats || {};
+    const check = (done, kind, key, base, text, high) => {
+      if (!done) return undo(key);
+      if (first) state.sponsorPaid[key] = 0;
+      else window.sponsorPay(kind, key, base, text, high);
+    };
+    if (first) state.sponsorPaid = {};
+    (state.todos || []).forEach(t => check(t.done, "task", "t:" + t.id, TASK[t.tier] || 10, `${t.text} ${t.cat || ""} ${stats[t.cat] === "Intellect" ? "intellect" : ""}`, t.tier === "high"));
+    (state.dailies || []).forEach(d => check(d.done, "habit", `d:${d.id || d.text}:${today}`, HABIT[d.xp] || 8, d.text || "", false));
+    (state.scenarios || []).forEach(c => check(c.status === "completed", "scenario", "s:" + c.id, SCEN[c.difficulty] || 50, c.title || "", false));
+    (state.routines || []).forEach((r, i) => { if (r.last === today) check(true, "workout", `w:${r.id || i}:${today}`, 15, r.name || "workout", false); });
+    if (state.goalDate === today) check(true, "steps", "st:" + today, 10, "step goal", false);
+    if (first) saveState();
+  }
+  setInterval(scan, 1000);
+})();
+</script>
 </body>
 </html>
