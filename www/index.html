@@ -3906,10 +3906,10 @@ async function llm(q){
 }
 
 const panel=$("tab-oracle");
-panel.innerHTML=`<div class="panel-header"><span class="panel-title">System Oracle</span><button type="button" class="btn-ghost" id="oHelpBtn">/help</button></div>
+panel.innerHTML=`<div class="panel-header"><span class="panel-title">Fourth Wall</span><button type="button" class="btn-ghost" id="oHelpBtn">/help</button></div>
 <div id="oChips"></div>
 <div id="oLog" aria-live="polite"></div>
-<div id="oStatus"><span class="o-spin" aria-hidden="true"></span><span id="oStatusText">Oracle thinking…</span></div>
+<div id="oStatus"><span class="o-spin" aria-hidden="true"></span><span id="oStatusText">Fourth Wall is thinking…</span></div>
 <form id="oAsk"><input class="sys-input" maxlength="300" placeholder="Ask or type /help" aria-label="Question"><button class="btn-primary" type="submit">Ask</button></form>
 <button type="button" class="btn-ghost" id="oClear" style="margin-top:8px">Clear</button>
 <div class="o-engine-link-row">
@@ -3988,7 +3988,14 @@ const push=x=>{_oracleForceScroll=true;hist().push(x);state.oracleHistory=hist()
 
 async function ask(q){
   if(oracleBusy)return;
+  await askCore(q);
+  const last=hist()[hist().length-1];
+  if(last&&!last.me)window.fwSpeak?.(last.text);
+}
+async function askCore(q){
   push({me:1,text:q});
+  const own=window.fwCommand?.(q);
+  if(own){push({text:own});return;}
   // Slash commands always execute locally via zero-download Built-in Heuristic Oracle
   if(q.trim().startsWith("/")){push(runSlash(q));return;}
   if(cfg().mode==="server"){
@@ -14401,6 +14408,91 @@ html[data-theme="constellation-light"] #tab-calendar .gcal-item { background: rg
     if (first) saveState();
   }
   setInterval(scan, 1000);
+})();
+</script>
+<script id="fourth-wall">
+(() => {
+  // Allowlisted commands only. Nothing from a reply is ever executed.
+  let pending = null;
+  const list = (a, f) => a.length ? a.slice(0, 10).map(f).join("\n") : "None right now.";
+  window.fwCommand = q => {
+    const t = q.trim().toLowerCase();
+    if (pending) {
+      const p = pending; pending = null;
+      if (/^(yes|oo|opo|sige|confirm)\b/.test(t)) {
+        state.todos.push({ id: "fw_" + Date.now(), text: p, cat: "General", tier: "med", mins: 25, done: false, due: "" });
+        saveState(); render();
+        return `System Notification: Quest saved: ${p}`;
+      }
+      if (/^(no|hindi|cancel|wag)\b/.test(t)) return "Request cancelled.";
+    }
+    const add = q.trim().match(/^(?:please )?(?:create|add|new|gumawa ng|mag-?add ng|dagdag(?:an)? ng)\s+(?:a |new |bagong )*(?:quest|task)\s*(?:called|named|na|:|-)?\s*(.+)$/i);
+    if (add) { pending = add[1].slice(0, 120); return `Action Requires Confirmation: create the quest "${pending}" (Medium)? Say yes or no.`; }
+    const ask = /\b(show|list|what|ipakita|ano|magkano|ilan|how (much|many))\b/.test(t);
+    if (ask && /\b(quests?|tasks?)\b/.test(t)) return "Active quests:\n" + list((state.todos || []).filter(x => !x.done), x => "• " + x.text);
+    if (ask && /\bscenarios?\b/.test(t)) return "Active Scenarios:\n" + list((state.scenarios || []).filter(x => x.status !== "completed" && x.status !== "failed"), x => "• " + x.title);
+    if (ask && /\bcoins?\b/.test(t)) return `You have ${Number(state.gold) || 0} Coins.`;
+    return null;
+  };
+
+  const cap = window.Capacitor?.isNativePlatform?.() ? window.Capacitor.Plugins : null;
+  const Web = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const form = document.getElementById("oAsk");
+  if (!form) return;
+  const input = form.querySelector("input");
+  const bar = document.createElement("div");
+  bar.style.cssText = "display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0";
+  bar.innerHTML = '<button type="button" class="btn-ghost" id="fwMic">🎤 Talk</button><select class="sys-select" id="fwLang" aria-label="Speech language" style="width:auto"><option value="en-US">English</option><option value="fil-PH">Filipino / Taglish</option></select><button type="button" class="btn-ghost" id="fwVoice"></button><small id="fwStatus" role="status"></small>';
+  form.before(bar);
+  const $ = id => document.getElementById(id);
+  const pref = (k, v) => { try { if (v !== undefined) localStorage.setItem(k, v); return localStorage.getItem(k); } catch { return null; } };
+  const say = m => { $("fwStatus").textContent = m; };
+  $("fwLang").value = pref("fw_lang") || "en-US";
+  $("fwLang").onchange = e => pref("fw_lang", e.target.value);
+  const label = () => { $("fwVoice").textContent = pref("fw_voice") === "1" ? "🔊 Voice on" : "🔇 Voice off"; };
+  label();
+
+  const hush = () => { cap?.TextToSpeech?.stop().catch(() => {}); window.speechSynthesis?.cancel(); };
+  $("fwVoice").onclick = () => { pref("fw_voice", pref("fw_voice") === "1" ? "0" : "1"); hush(); label(); };
+  window.fwSpeak = text => {
+    if (pref("fw_voice") !== "1") return;
+    hush();
+    const clean = String(text).replace(/[*#`•\[\]{}_]/g, " ").slice(0, 600), lang = $("fwLang").value;
+    if (cap?.TextToSpeech) cap.TextToSpeech.speak({ text: clean, lang }).catch(() => say("No voice available for this language."));
+    else if (window.speechSynthesis) { const u = new SpeechSynthesisUtterance(clean); u.lang = lang; speechSynthesis.speak(u); }
+    else say("Spoken replies aren't supported here.");
+  };
+
+  let stop = null;
+  const done = msg => { stop = null; $("fwMic").textContent = "🎤 Talk"; say(msg || (input.value ? "Check the text, then send." : "No speech detected.")); };
+  $("fwMic").onclick = async () => {
+    if (stop) { const s = stop; done(); s(); return; }
+    hush();
+    const language = $("fwLang").value;
+    input.value = "";
+    try {
+      const SR = cap?.SpeechRecognition;
+      if (SR) {
+        if (!(await SR.available()).available) return say("Speech recognition isn't available. Type instead.");
+        if ((await SR.requestPermissions()).speechRecognition !== "granted") return say("Microphone permission denied. Type instead.");
+        await SR.removeAllListeners();
+        await SR.addListener("partialResults", d => { input.value = d.matches?.[0] || input.value; });
+        await SR.addListener("listeningState", d => { if (d.status === "stopped" && stop) setTimeout(() => stop && done(), 600); });
+        stop = () => SR.stop().catch(() => {});
+        $("fwMic").textContent = "⏹ Stop"; say("Listening…");
+        await SR.start({ language, partialResults: true, popup: false });
+      } else if (Web) {
+        const r = new Web();
+        r.lang = language; r.interimResults = true;
+        r.onresult = e => { input.value = [...e.results].map(x => x[0].transcript).join(""); };
+        r.onerror = e => done("Voice error: " + e.error + ". Type instead.");
+        r.onend = () => stop && done();
+        stop = () => r.stop();
+        $("fwMic").textContent = "⏹ Stop"; say("Listening…");
+        r.start();
+      } else say("Voice input isn't supported here. Type instead.");
+    } catch (e) { done("Voice failed: " + (e?.message || e)); }
+  };
 })();
 </script>
 </body>
