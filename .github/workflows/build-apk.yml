@@ -25,7 +25,7 @@ jobs:
           java-version: 17
 
       - name: Install dependencies
-        run: npm install
+        run: npm install && npm install @capacitor-community/speech-recognition@6 @capacitor-community/text-to-speech@4
 
       - name: Generate Android project
         run: test -d android || npx cap add android
@@ -78,7 +78,10 @@ jobs:
               x.unlink()
 
       - name: Sync Capacitor assets & plugins
-        run: npx cap sync android
+        run: |
+          npx cap sync android
+          M=android/app/src/main/AndroidManifest.xml
+          grep -q RECORD_AUDIO $M || sed -i 's#</manifest>#<uses-permission android:name="android.permission.RECORD_AUDIO" />\n<queries><intent><action android:name="android.speech.RecognitionService" /></intent><intent><action android:name="android.intent.action.TTS_SERVICE" /></intent></queries>\n</manifest>#' $M
 
       - name: Build signed release APK
         env:
