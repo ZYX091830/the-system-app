@@ -1280,7 +1280,8 @@ html[data-theme="astral-nexus"] #ticks{
   <section id="tab-stats" class="sys-frame tab-panel"><div class="panel-title">Stats</div><div id="statsPage"></div></section>
   <section id="tab-money" class="sys-frame tab-panel"><div class="panel-title">Money</div>
     <form class="quest-form" id="moneyForm"><select id="mType" class="sys-select"><option value="out">Expense</option><option value="in">Income</option></select>
-    <input id="mAmt" type="number" min="0.01" step="0.01" class="sys-input" placeholder="Amount" required><input id="mCat" class="sys-input" placeholder="Category (food, salary)"><input id="mNote" class="sys-input" placeholder="Note / description (optional)"><button class="btn-primary">Add entry</button></form><div id="moneyView"></div></section>
+    <input id="mAmt" type="number" min="0.01" step="0.01" class="sys-input" placeholder="Amount" required><input id="mCat" class="sys-input" placeholder="Category (food, salary)">
+<label>Date (blank = today) <input id="mDate" type="date" class="sys-input"></label><input id="mNote" class="sys-input" placeholder="Note / description (optional)"><button class="btn-primary">Add entry</button></form><div id="moneyView"></div></section>
   <section id="tab-fit" class="sys-frame tab-panel"><div class="panel-title">Fitness</div>
     <div id="fitDashboard"></div>
     <div id="fitAiEntry" class="fit-ai-entry">
@@ -2154,7 +2155,8 @@ popup=function(title,text){
   });
   $("moneyForm").onsubmit = e => {
     e.preventDefault(); const amt = +$("mAmt").value; if (!(amt > 0)) return;
-    state.money.unshift({ acct: $("mAcct").value, type: $("mType").value, amt, cat: $("mCat").value.trim() || "Other", note: ($("mNote")?.value || "").trim(), date: getToday() });
+    state.money.unshift({ acct: $("mAcct").value, type: $("mType").value, amt, cat: $("mCat").value.trim() || "Other", note: ($("mNote")?.value || "").trim(), date: $("mDate")?.value || getToday() });
+    state.money.sort((a, b) => String(b.date).localeCompare(String(a.date)));
     $("mAmt").value = $("mCat").value = ""; if ($("mNote")) $("mNote").value = ""; saveState(); render();
   };
   $("stepForm").onsubmit = e => {
@@ -2386,11 +2388,45 @@ addEventListener("click",e=>{
   e.stopPropagation();
   write(d.text,"",(v,title)=>{journal().unshift({id:d.id,title,habit:d.text,date:getToday(),text:v});saveState();const i=state.dailies.indexOf(d);if(i>=0)$("dailyList").children[i].querySelector(".check-box").click();});
 },true);
+// Optional journal note before a quest can be completed
+addEventListener("click",e=>{
+  const main=e.target.closest("#todoList .item-main");if(!main||!e.target.closest(".check-box"))return;
+  const t=state.todos[[...$("todoList").children].indexOf(main.closest("li"))];
+  if(!t||t.done||!t.needsNote||journal().some(j=>j.id===t.id))return;
+  e.stopPropagation();
+  write(t.text,"",(v,title)=>{journal().unshift({id:t.id,title,habit:t.text,date:getToday(),text:v,cat:"Quest"});saveState();const i=state.todos.indexOf(t);if(i>=0)$("todoList").children[i].querySelector(".check-box").click();});
+},true);
+function noteButtons(){
+  [...$("todoList").children].forEach((li,i)=>{
+    const t=state.todos[i];if(!t||t.done||li.querySelector(".q-note"))return;
+    const b=document.createElement("button");b.type="button";b.className="btn-ghost q-note";
+    const paint=()=>{b.textContent=t.needsNote?"✎ ✓":"✎";b.setAttribute("aria-pressed",!!t.needsNote);b.title=b.ariaLabel=t.needsNote?"Journal note required":"Require a journal note";};
+    b.onclick=e=>{e.stopPropagation();t.needsNote=!t.needsNote;saveState();paint();};
+    paint();(li.querySelector(".item-actions")||li).append(b);
+  });
+}
+new MutationObserver(noteButtons).observe($("todoList"),{childList:true});noteButtons();
+{
+  const f=$("todoForm");
+  if(f){
+    const l=document.createElement("label");l.innerHTML='<input type="checkbox" id="todoNote"> ✎ Journal required';
+    (f.querySelector('[type="submit"],button:not([type])'))?.before(l)??f.append(l);
+    f.addEventListener("submit",()=>{
+      if(!$("todoNote").checked)return;
+      const before=new Set(state.todos);
+      setTimeout(()=>{state.todos.filter(x=>!before.has(x)).forEach(x=>x.needsNote=true);$("todoNote").checked=false;saveState();render();},0);
+    },true);
+  }
+}
+let jFilter="All";
+const jKind=j=>j.cat==="Quest"?"Quests":/bible|devot|scripture|verse/i.test((j.habit||"")+" "+(j.title||""))?"Bible":"Habits";
 function draw(){
+  if(!$("jChips")){const c=document.createElement("div");c.id="jChips";c.style.cssText="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px";["All","Bible","Quests","Habits"].forEach(n=>{const b=document.createElement("button");b.type="button";b.textContent=n;b.onclick=()=>{jFilter=n;draw();};c.append(b);});$("journalList").before(c);}
+  [...$("jChips").children].forEach(b=>b.className=b.textContent===jFilter?"btn-primary":"btn-ghost");
   if(!$("jSearch")){const q=document.createElement("input");q.id="jSearch";q.type="search";q.className="sys-input";q.placeholder="Search your journal";q.setAttribute("aria-label","Search journal");q.style.cssText="width:100%;box-sizing:border-box;margin-bottom:8px";$("journalList").before(q);q.oninput=draw;}
   const find=$("jSearch").value.trim().toLowerCase(),months={},ul=$("journalList"),opened=new Set([...ul.querySelectorAll("details[open]")].map(x=>x.parentElement.dataset.k));ul.innerHTML=journal().length?"":'<li class="empty-state">No comments yet. Tick your reading habit to write one.</li>';
-  const hits=journal().filter(j=>!find||[j.title,j.text,j.habit,j.date].join(" ").toLowerCase().includes(find));
-  if(find&&!hits.length)ul.innerHTML='<li class="empty-state">No notes match your search.</li>';
+  const hits=journal().filter(j=>jFilter==="All"||jKind(j)===jFilter).filter(j=>!find||[j.title,j.text,j.habit,j.date].join(" ").toLowerCase().includes(find));
+  if(journal().length&&!hits.length)ul.innerHTML='<li class="empty-state">Nothing here yet.</li>';
   const month=j=>{const k=j.date.slice(0,7);if(!months[k]){const w=document.createElement("li"),d=document.createElement("details"),n=hits.filter(x=>x.date.startsWith(k)).length;d.innerHTML=`<summary class="panel-title">${new Date(k+"-01T12:00").toLocaleDateString("en",{month:"long",year:"numeric"})} (${n})</summary><ul class="item-list"></ul>`;d.open=!!find||(state.jOpen?state.jOpen===k:!Object.keys(months).length);d.ontoggle=()=>{if(d.open&&!find)state.jOpen=k;};w.appendChild(d);ul.appendChild(w);months[k]=d.querySelector("ul");}return months[k];};
   hits.forEach(j=>{
     const li=document.createElement("li");li.innerHTML=`<details><summary><b>${esc(j.title||j.habit)}</b><br><small>${esc(j.date)} · ${esc(j.habit)}</small></summary><p>${esc(j.text)}</p><button type="button" class="btn-ghost">Edit</button> <button type="button" class="btn-ghost">Delete</button></details>`;
@@ -5119,7 +5155,7 @@ function renderOrvPane(){
             </div>
             <div class="const-body">
               <p class="const-buff">◈ ${esc(sp.buff)}</p>
-              <p class="const-buff">◈ Donates Coins for ${esc(window.sponsorNote?.(sp.id) || "")}</p>
+              <details class="sp-more"><summary>Coin donations</summary><p>For ${esc((window.sponsorNote?.(sp.id) || "").split(" (")[0])}.</p><ul><li>Quests: 5 / 10 / 20 (Low, Med, High)</li><li>Habits: 5 to 12 · Scenarios: 25 to 150</li><li>Workout 15 · Step goal 10 · Focus 6 to 18</li>${sp.id === "queen" ? "<li>The Queen pays half.</li>" : ""}</ul></details>
               <div class="orv-lore">${esc(sp.lore)}</div>
               <div class="sp-req-list">${req.list.map(r=>`<div class="sp-req-row ${r.ok?"ok":"no"}">${r.ok?"✓":"○"} ${esc(r.label)}</div>`).join("")}</div>
               <div class="orv-actions"><button type="button" class="${on?"btn-ghost":"btn-primary"}" data-sponsor="${sp.id}"${canAct?"":" disabled"}>${on?(cdDays>0?`Locked (${cdDays}d cd)`:"Release Sponsor"):cdDays>0?`Cooldown (${cdDays}d)`:locked?"Requirements Not Met":"Sign Contract"}</button></div>
@@ -14549,11 +14585,16 @@ html[data-theme="constellation-light"] #tab-calendar .gcal-item { background: rg
       b.click(); return "Focus timer updated.";
     }
     const money = state.money || (state.money = []);
-    m = M(q, /^(?:add|log|record)\s+(?:an? )?(expense|income)\s+(?:of )?(?:₱|php )?([\d,.]+)(?: pesos)?(?:\s+(?:for|from|sa)\s+(.+))?$/i);
+    m = M(q, /^(?:add|log|record)\s+(?:an? )?(expense|income)\s+(?:of )?(?:₱|php )?([\d,.]+)(?: pesos)?(?:\s+(?:for|from|sa)\s+(.+?))?(?:\s+(?:on\s+)?(today|yesterday|kahapon|\d{4}-\d\d-\d\d))?$/i);
     if (m) {
       const amt = Number(m[2].replace(/,/g, "")), type = m[1].toLowerCase() === "income" ? "in" : "out", cat = m[3] || "Other", acct = (state.accounts || ["Cash"])[0];
       if (!(amt > 0)) return "Tell me an amount above 0.";
-      return confirmIt(`save ${m[1].toLowerCase()} of ${amt} for ${cat} (${acct})`, () => { money.unshift({ acct, type, amt, cat, note: "", date: getToday() }); return apply("Transaction saved."); });
+      let day = getToday();
+      const w = (m[4] || "").toLowerCase();
+      if (w === "yesterday" || w === "kahapon") { const d = new Date(); d.setDate(d.getDate() - 1); day = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; }
+      else if (/^\d/.test(w)) day = w;
+      if (day > getToday() || isNaN(new Date(day))) return "Use today, yesterday or a past date like 2026-12-30.";
+      return confirmIt(`save ${m[1].toLowerCase()} of ${amt} for ${cat} (${acct}) dated ${day}`, () => { money.unshift({ acct, type, amt, cat, note: "", date: day }); money.sort((a, b) => String(b.date).localeCompare(String(a.date))); return apply("Transaction saved."); });
     }
     if (/\b(balance|wallet)\b/.test(t) && /\b(show|what|how|magkano|ilan)\b/.test(t)) return "Wallet balance: " + money.reduce((n, x) => n + (x.type === "in" ? +x.amt : x.type === "out" ? -x.amt : 0), 0).toFixed(2);
     if (/\b(transactions|expenses|spending|spent|nagastos)\b/.test(t)) {
@@ -14607,7 +14648,7 @@ html[data-theme="constellation-light"] #tab-calendar .gcal-item { background: rg
       const title = [...document.querySelectorAll("#tab-todos .item-title")].find(e => e.textContent.trim() === x.text);
       const box = title?.closest("li")?.querySelector("input[type=checkbox],[class*=check]");
       if (!box) return "I couldn't tick that one. Please tick it in Quests.";
-      box.click(); return "System Notification: Quest completed.";
+      box.click(); return x.done ? "System Notification: Quest completed." : "Write the journal note to finish this quest.";
     }));
     return null;
   }
@@ -14652,8 +14693,8 @@ html[data-theme="constellation-light"] #tab-calendar .gcal-item { background: rg
     "Rename scenario": [[scens, { t: "text", l: "New name" }], v => `rename scenario ${q(v[0])} to ${q(v[1])}`],
     "Scenario difficulty": [[scens, ["easy", "normal", "hard", "extreme"]], v => `set difficulty of scenario ${q(v[0])} to ${v[1]}`],
     "Scenario deadline": [[scens, { t: "datetime-local" }], v => `set deadline of scenario ${q(v[0])} to ${v[1].replace("T", " ")}`],
-    "Add expense": [[{ t: "number", l: "Amount" }, { t: "text", l: "For what?" }], v => `add expense ${v[0]} for ${v[1]}`],
-    "Add income": [[{ t: "number", l: "Amount" }, { t: "text", l: "From what?" }], v => `add income ${v[0]} for ${v[1]}`],
+    "Add expense": [[{ t: "number", l: "Amount" }, { t: "text", l: "For what?" }, { t: "date", l: "Date" }], v => `add expense ${v[0]} for ${v[1]} on ${v[2]}`],
+    "Add income": [[{ t: "number", l: "Amount" }, { t: "text", l: "From what?" }, { t: "date", l: "Date" }], v => `add income ${v[0]} for ${v[1]} on ${v[2]}`],
     "Wallet balance": [[], () => "show wallet balance"],
     "Spending this month": [[], () => "show expenses"],
     "Start focus": [[], () => "start focus"]
@@ -14676,6 +14717,7 @@ html[data-theme="constellation-light"] #tab-calendar .gcal-item { background: rg
         el = document.createElement("input"); el.className = "sys-input"; el.type = spec.t; el.placeholder = spec.l || "";
       }
       el.setAttribute("aria-label", spec.l || "Choice");
+      if (el.type === "date") el.value = getToday();
       fields.append(el);
     });
   };
@@ -14717,5 +14759,65 @@ html[data-theme="constellation-light"] #tab-calendar .gcal-item { background: rg
 #fwMic{flex:0 0 48px;width:48px;height:48px;min-width:48px;padding:0;border-radius:50%;border:1px solid var(--fw)}
 #fwStatus:empty{display:none}
 </style>
+<script id="wallet-archive">
+// Display only: older months fold away. No transaction is moved or deleted.
+(() => {
+  const view = document.getElementById("moneyView");
+  if (!view) return;
+  const open = new Set();
+  const watch = new MutationObserver(group);
+  function group() {
+    watch.disconnect();
+    const now = getToday().slice(0, 7), boxes = {};
+    view.querySelectorAll("[data-minfo],[data-medit]").forEach(b => {
+      const x = state.money[+(b.dataset.minfo ?? b.dataset.medit)], card = b.closest(".m-right")?.parentElement;
+      if (!x || !card || card.closest(".wallet-month")) return;
+      const month = String(x.date).slice(0, 7);
+      if (month >= now) return;
+      let box = boxes[month];
+      if (!box) {
+        box = boxes[month] = document.createElement("details");
+        box.className = "wallet-month"; box.dataset.month = month; box.open = open.has(month);
+        box.ontoggle = () => box.open ? open.add(month) : open.delete(month);
+        const sum = t => state.money.filter(y => y.type === t && String(y.date).startsWith(month)).reduce((n, y) => n + Number(y.amt), 0).toFixed(2);
+        const head = document.createElement("summary");
+        head.textContent = `${new Date(month + "-15").toLocaleDateString("en-US", { month: "long", year: "numeric" })} · In ${sum("in")} · Out ${sum("out")}`;
+        head.style.cssText = "cursor:pointer;padding:12px 4px;font-weight:600";
+        box.append(head);
+        card.before(box);
+      }
+      box.append(card);
+    });
+    view.querySelector(".wallet-note")?.remove();
+    const note = document.createElement("p");
+    note.className = "wallet-note";
+    note.style.cssText = "opacity:.65;font-size:.85em;text-align:center";
+    note.textContent = view.querySelector(".wallet-month") ? "Monthly archive: tap a month to open it." : "Monthly archive: entries from earlier months will fold away here.";
+    view.append(note);
+    watch.observe(view, { childList: true, subtree: true });
+  }
+  group();
+})();
+</script>
+<style id="declutter">
+#fableEquipped{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;cursor:pointer}
+#fableEquipped.open{white-space:normal}
+.sp-more{margin:6px 0;border:1px solid color-mix(in srgb,currentColor 20%,transparent);border-radius:10px;padding:8px 12px}
+.sp-more summary{cursor:pointer;font-weight:600}
+.sp-more ul{margin:6px 0 0;padding-left:18px}
+.sp-more p{margin:6px 0 0}
+</style>
+<script id="declutter-js">
+// Hide the title line when the rank line already says it; tap the Fable to read its bonus.
+setInterval(() => {
+  const rank = document.getElementById("rankText"), title = document.getElementById("equipped");
+  if (rank && title) {
+    const hide = !!title.textContent.trim() && rank.textContent.includes(title.textContent.trim());
+    title.hidden = hide; title.classList.toggle("fw-dup", hide);
+  }
+}, 500);
+document.addEventListener("click", e => e.target.closest?.("#fableEquipped")?.classList.toggle("open"));
+</script>
+<style>#equipped.fw-dup{display:none!important}</style>
 </body>
 </html>
