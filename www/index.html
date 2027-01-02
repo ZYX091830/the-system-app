@@ -646,10 +646,10 @@ button{min-height:40px;touch-action:manipulation}
 </style>
 
 <style id="v63-expansion-css">
-/* Oracle Engine link row inside #tab-oracle */
+/* Fourth Wall Engine link row inside #tab-oracle */
 .o-engine-link-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;padding-top:8px;border-top:1px solid color-mix(in srgb,currentColor 14%,transparent);flex-wrap:wrap}
 .o-engine-link-row small{opacity:.8;font-size:12px}
-/* Oracle 12-capability bar & 3-stage proposal cards */
+/* Fourth Wall 12-capability bar & 3-stage proposal cards */
 #oCapBar{display:flex;gap:6px;overflow-x:auto;padding:4px 0 8px;margin-bottom:4px;scrollbar-width:thin}
 .o-cap-pill{flex:0 0 auto;border:1px solid color-mix(in srgb,currentColor 26%,transparent);background:color-mix(in srgb,currentColor 6%,transparent);color:inherit;border-radius:999px;padding:5px 10px;font-size:11.5px;white-space:nowrap;cursor:pointer}
 .o-cap-pill.on,.o-cap-pill:hover{border-color:currentColor;background:color-mix(in srgb,currentColor 16%,transparent);font-weight:600}
@@ -690,7 +690,7 @@ button{min-height:40px;touch-action:manipulation}
 </style>
 
 <style id="v64-ui-refinement">
-/* Calm, stationary Gemini-inspired System Oracle */
+/* Calm, stationary Gemini-inspired Fourth Wall */
 #oLog{min-height:42vh;max-height:58vh;overflow-y:auto;display:flex;flex-direction:column;gap:12px;margin:8px 0 12px;padding:6px 4px;scroll-behavior:auto}
 .oMsg{border:1px solid color-mix(in srgb,currentColor 14%,transparent);border-radius:14px;padding:12px 14px;background:color-mix(in srgb,currentColor 3%,transparent);line-height:1.5;font-size:14px;box-shadow:none!important;transition:none!important;animation:none!important;white-space:normal}
 .oMsg.me{align-self:flex-end;max-width:85%;border-radius:18px 18px 4px 18px;background:color-mix(in srgb,var(--gold,#e6c77a) 16%,transparent);border-color:color-mix(in srgb,var(--gold,#e6c77a) 38%,transparent)}
@@ -737,11 +737,11 @@ button{min-height:40px;touch-action:manipulation}
 </style>
 
 <style id="v65-oracle-viewport-and-profile">
-/* Hide floating menu ball while Oracle is open */
+/* Hide floating menu ball while Fourth Wall is open */
 body[data-page="menu"].oracle-active #ball{display:none!important;pointer-events:none!important;visibility:hidden!important}
 body:not([data-page="menu"]) #tab-oracle,body[data-page="menu"] #tab-oracle:not(.active){display:none!important;position:static!important;visibility:hidden!important;pointer-events:none!important}
 
-/* Lock page scroll while Oracle is active so ONLY #oLog scrolls */
+/* Lock page scroll while Fourth Wall is active so ONLY #oLog scrolls */
 body[data-page="menu"].oracle-active{overflow:hidden!important}
 body[data-page="menu"].oracle-active #tab-oracle.active{
   position:fixed!important;
@@ -1165,7 +1165,7 @@ html[data-theme="astral-nexus"] #ticks{
     <button class="tab-btn" data-tab="todos">Tasks</button>
     <button class="tab-btn" data-tab="dailies">Habits</button>
     <button class="tab-btn" data-tab="journal">Journal</button>
-    <button class="tab-btn" data-tab="oracle">Oracle</button>
+    <button class="tab-btn" data-tab="oracle">Fourth Wall</button>
     <button class="tab-btn" data-tab="goals">Providence</button>
     <button class="tab-btn" data-tab="calendar">Calendar</button>
     <button class="tab-btn" data-tab="focus">Focus</button>
@@ -3611,7 +3611,7 @@ checkAchievements();
 .o-cmd-row small{color:var(--k97,#94a3b8);font-size:12px}
 .o-help-cat{font-family:Rajdhani,sans-serif;font-weight:700;letter-spacing:.12em;color:#fbbf24;font-size:13px;margin:12px 0 6px;text-transform:uppercase}
 </style>
-<dialog class="win hud-obsidian" id="oHelpDlg"><button type="button" class="x" id="oHelpX" aria-label="Close">×</button><div class="winIn"><div class="winHead"><span>/</span><h3>ORACLE COMMANDS</h3></div><div id="oHelpBody" style="max-height:58vh;overflow-y:auto"></div></div></dialog>
+<dialog class="win hud-obsidian" id="oHelpDlg"><button type="button" class="x" id="oHelpX" aria-label="Close">×</button><div class="winIn"><div class="winHead"><span>/</span><h3>FOURTH WALL COMMANDS</h3></div><div id="oHelpBody" style="max-height:58vh;overflow-y:auto"></div></div></dialog>
 <script>
 (()=>{
 const STATS=["Focus","Discipline","Intellect","Execution","Vitality"];
@@ -3688,7 +3688,7 @@ function runSlash(raw){
   const input=raw.trim();
   if(/^\/compile\b/i.test(input)){
     const inner=input.replace(/^\/compile\s+/i,"").trim();
-    if(!inner)return {text:"[Oracle] Usage: /compile <cmd...>\nExample: /compile /quest next 25m"};
+    if(!inner)return {text:"[Fourth Wall] Usage: /compile <cmd...>\nExample: /compile /quest next 25m"};
     const normalized=inner.startsWith("/")?inner:"/"+inner;
     const res=runSlash(normalized);
     res.text=`[Compiled] ${normalized}\n\n`+res.text;
@@ -3696,7 +3696,7 @@ function runSlash(raw){
   }
   if(/^\/help\b/i.test(input)){
     setTimeout(openHelp,60);
-    return {text:"[System] Opening offline Oracle command reference.\nSupported: /help, /quest, /focus, /fitness, /wallet, /ach, /title, /audit, /compile.",cards:[{a:"help",label:"Open Command Reference"}]};
+    return {text:"[System] Opening offline Fourth Wall command reference.\nSupported: /help, /quest, /focus, /fitness, /wallet, /ach, /title, /audit, /compile.",cards:[{a:"help",label:"Open Command Reference"}]};
   }
   // /quest next [15m|25m|45m]
   const qNext=input.match(/^\/quest\s+next(?:\s+(\d+)m?)?$/i);
@@ -3801,7 +3801,7 @@ function runSlash(raw){
     const acc=state.accounts||["Cash"],bal=a=>(state.money||[]).reduce((n,x)=>n+(x.type==="transfer"?(x.to===a?x.amt:0)-(x.from===a?x.amt:0):(acc.includes(x.acct)?x.acct:acc[0])!==a?0:x.type==="in"?x.amt:-x.amt),0);
     return {text:`[Audit // ${month}]\nIncome: ${fmtMoney(sum("in"))}\nExpenses: ${fmtMoney(sum("out"))}\nNet: ${fmtMoney(sum("in")-sum("out"))}\n`+acc.map(a=>`${a}: ${fmtMoney(bal(a))}`).join("\n")};
   }
-  return {text:`[Oracle] Unknown command: ${input}\nTap /help to see all supported offline slash commands.`,cards:[{a:"help",label:"/help"}]};
+  return {text:`[Fourth Wall] Unknown command: ${input}\nTap /help to see all supported offline slash commands.`,cards:[{a:"help",label:"/help"}]};
 }
 
 function answer(q){
@@ -3913,8 +3913,8 @@ panel.innerHTML=`<div class="panel-header"><span class="panel-title">Fourth Wall
 <form id="oAsk"><input class="sys-input" maxlength="300" placeholder="Ask or type /help" aria-label="Question"><button class="btn-primary" type="submit">Ask</button></form>
 <button type="button" class="btn-ghost" id="oClear" style="margin-top:8px">Clear</button>
 <div class="o-engine-link-row">
-  <small id="oEngineBadge">Engine: Built-in Heuristic Oracle</small>
-  <button type="button" class="btn-ghost" id="oOpenSettingsBtn">Oracle Engine Settings ›</button>
+  <small id="oEngineBadge">Engine: Built-in Fourth Wall</small>
+  <button type="button" class="btn-ghost" id="oOpenSettingsBtn">Fourth Wall Settings ›</button>
 </div>`;
 
 $("oHelpX").onclick=()=>$("oHelpDlg").close();
@@ -3970,7 +3970,7 @@ function draw(){
   _oracleForceScroll = false;
   const items = hist();
   if(!items.length){
-    log.innerHTML = `<div class="o-empty"><strong>System Oracle</strong><p class="o-p">Ask a question or pick a tool below when you need a plan, summary, or quick recommendation.</p><p class="o-p"><em class="o-note">Proposals always require your approval before changing saved data.</em></p></div>`;
+    log.innerHTML = `<div class="o-empty"><strong>Fourth Wall</strong><p class="o-p">Ask a question or pick a tool below when you need a plan, summary, or quick recommendation.</p><p class="o-p"><em class="o-note">Proposals always require your approval before changing saved data.</em></p></div>`;
     return;
   }
   log.innerHTML=items.map((h,i)=>{
@@ -3996,12 +3996,12 @@ async function askCore(q){
   push({me:1,text:q});
   const own=window.fwCommand?.(q);
   if(own){push({text:own});return;}
-  // Slash commands always execute locally via zero-download Built-in Heuristic Oracle
+  // Slash commands always execute locally via zero-download Built-in Fourth Wall
   if(q.trim().startsWith("/")){push(runSlash(q));return;}
   if(cfg().mode==="server"){
-    setOracleLoading(true,"Oracle thinking… (60s limit)");
+    setOracleLoading(true,"Fourth Wall is thinking… (60s limit)");
     try{push(await llm(q));}
-    catch(e){const a=answer(q);a.text=`[Local AI unreachable: ${e.message}. Built-in Oracle answering.]\n`+a.text;push(a);}
+    catch(e){const a=answer(q);a.text=`[Local AI unreachable: ${e.message}. Built-in Fourth Wall answering.]\n`+a.text;push(a);}
     finally{setOracleLoading(false);}
     return;
   }
@@ -4018,7 +4018,7 @@ $("oAsk").addEventListener("submit",e=>{e.preventDefault();e.stopPropagation();i
 $("oClear").onclick=()=>{state.oracleHistory=[];saveState();draw();};
 window._oracleCfg = cfg;
 window._oracleTestConn = async () => {
-  if(oracleBusy) throw new Error("Oracle is busy");
+  if(oracleBusy) throw new Error("Fourth Wall is busy");
   return await llm("Say ready.");
 };
 window._syncOracleBadge = () => {
@@ -4026,7 +4026,7 @@ window._syncOracleBadge = () => {
   if(!b) return;
   b.textContent = cfg().mode === "server"
     ? `Engine: Local AI (${cfg().model || "llama3.2:1b"})`
-    : "Engine: Built-in Heuristic Oracle (offline)";
+    : "Engine: Built-in Fourth Wall (offline)";
 };
 window._syncOracleBadge();
 if($("oOpenSettingsBtn")) $("oOpenSettingsBtn").onclick = () => {
@@ -4120,7 +4120,7 @@ dialog.win.hud-obsidian.gold-picker .winIn{border-color:rgba(245,208,97,0.55)}
 .gold-picker .hud-picker-opt.on{border-color:#f5d061;background:rgba(245,208,97,0.16);color:#f5d061}
 .hud-picker-opt small{color:var(--k97,#94a3b8);font-size:12px;white-space:nowrap}
 
-/* --- Unified Top HUD Bar (Gift | Oracle | Warning Diamond) --- */
+/* --- Unified Top HUD Bar (Gift | Fourth Wall | Warning Diamond) --- */
 #topHudStrip{
   position:fixed;top:0;left:0;right:0;height:64px;z-index:18;pointer-events:none;
   background:linear-gradient(180deg,var(--k105,rgba(4,12,24,0.94)) 55%,var(--k106,rgba(4,12,24,0.55)) 85%,var(--k107,rgba(4,12,24,0)) 100%);
@@ -4299,14 +4299,14 @@ window.openHudPicker=({title="SELECT",accent="cyan",options=[],value="",onSelect
   pDlg.showModal();
 };
 
-// --- Top HUD Strip & Oracle Icon Button (matching radial dial icon) ---
+// --- Top HUD Strip & Fourth Wall Icon Button (matching radial dial icon) ---
 if(!document.getElementById("topHudStrip")){
   const hudStrip=document.createElement("div");hudStrip.id="topHudStrip";hudStrip.setAttribute("aria-hidden","true");
   document.body.appendChild(hudStrip);
 }
 const aiBtn=document.createElement("button");
-aiBtn.type="button";aiBtn.id="aiQuickBtn";aiBtn.setAttribute("aria-label","Open System Oracle");
-aiBtn.title="System Oracle";
+aiBtn.type="button";aiBtn.id="aiQuickBtn";aiBtn.setAttribute("aria-label","Open Fourth Wall");
+aiBtn.title="Fourth Wall";
 aiBtn.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 .1 0M8 12s1.5-3 4-3 4 3 4 3-1.5 3-4 3-4-3-4-3M12 12h.1"/></svg>';
 const syncOracleBtn=()=>{
   const activeTab=document.querySelector('.tab-panel.active');
@@ -6588,7 +6588,7 @@ function topics(view){
 ["Ranks & XP","Quest Tiers","Economy & Penalties","Storage & Backup"].forEach((n,i)=>{const b=codex.querySelectorAll(":scope>.codex-block")[i];if(b)b.dataset.short=n;});
 codex.insertAdjacentHTML("beforeend",
   block("Visual Themes",["Pick a look under Settings → Visual Themes: Default System, Astral Nexus (celestial ORV + antique gold harmony), or Constellation (Dark or Light).","The Constellation themes use a star-and-orbit menu button with a celestial ring around the wheel."],"The sky changes its robes; the scenario beneath it stays the same.")+
-  block("System Oracle",["Open it from the menu ball. It recommends next actions and answers from your own saved data, offline.","Type <b>/</b> to see commands and what can follow them; <b>/help</b> lists them all. Fitness and wallet commands show a preview before applying.","Local AI is optional and needs a model server running; otherwise the built-in Oracle answers."],"Ask, and the story turns a page toward you.")+
+  block("Fourth Wall",["Open it from the menu ball. It recommends next actions and answers from your own saved data, offline.","Type <b>/</b> to see commands and what can follow them; <b>/help</b> lists them all. Fitness and wallet commands show a preview before applying.","Local AI is optional and needs a model server running; otherwise the built-in Fourth Wall answers."],"Ask, and the story turns a page toward you.")+
   block("Titles & Achievements",["125 achievements under User → Awards, each with lore, XP and sometimes coins.","Some grant Titles that you can equip under your name.","Progress is kept for your lifetime, and each reward is paid once."],"A title is a scar the constellations can read.")+
   block("Viewers & Probability",["<b>Viewers</b> grow with your level, best habit streak, cleared Scenarios, Fables, a Sponsor and your combo.","<b>Probability</b> rises with overdue, soon-due and high-priority tasks, unfinished Hard or Extreme Scenarios and an active penalty. At 75% or more it is Strained."],"An audience gathers where the outcome is uncertain.")+
   block("Constellation Sponsors",["<b>Prisoner of the Golden Headband:</b> +15% XP on Fitness and Vitality quests.","<b>Radiant Judge of the Sacred Flame:</b> +15% XP on Habits and Discipline.","<b>Secretive Plotter:</b> +15% XP on Focus, Study and Intellect.","<b>Sovereign of the Obsidian Comet:</b> +15% XP on High-priority quests and Scenarios.","<b>Queen of the Darkest Spring:</b> +10% XP on all quests, with an extra coin chance."],"All Constellation contracts require Level 45+, 20+ quests (or 3+ Scenarios), a Sponsor-specific trial, and lock for 14 days once signed.")+
@@ -6605,7 +6605,7 @@ const logs=document.createElement("div");logs.id="set-logs";logs.className="set-
 logs.innerHTML='<div class="sub-sticky-head"><button type="button" class="btn-ghost set-back">← Back</button><span class="panel-title">Logs</span></div>'+
   block("Latest",["Added Logs to Settings.","System Info & Lore is split into topics, with entries for the newer features."])+
   block("Look & Menu",["Selectable visual themes.","Constellation themes: blue and cyan replaced with gold and brass.","New Constellation menu button and ring.","Curved bottom dock, rank badges, redesigned status and bonus cards."])+
-  block("Oracle",["System Oracle with offline answers and optional Local AI.","Slash commands, with suggestions when you type /."])+
+  block("Fourth Wall",["Fourth Wall with offline answers and optional Local AI.","Slash commands, with suggestions when you type /."])+
   block("Star Stream",["Viewers, Probability, Sponsors, Stigmas and Fables.","Repeat schedules.","125 ORV achievements and Titles."])+
   block("Quests",["Tasks and Habits as swipeable pages.","Deadlines, penalties, Scenario difficulty and bonus quests.","Info buttons, journal search and monthly archive."])+
   block("Wallet & Alerts",["Accounts and transfers.","Notification window, launch warning and push notifications."]);
@@ -9046,7 +9046,7 @@ html[data-theme="astral-nexus"] :is(#rankText,.rank){color:#dcc084!important;tex
   setInterval(() => { try { window.checkStigmaExpiry(); } catch {} }, 60000);
 
   // =========================================================================
-  // 2. PART 6 — MOVE ORACLE ENGINE SETTINGS INTO SETTINGS (#set-oracle)
+  // 2. PART 6 — MOVE FOURTH WALL ENGINE SETTINGS INTO SETTINGS (#set-oracle)
   // =========================================================================
   function mountOracleSettingsInSettings() {
     const setCard = document.getElementById("setCard");
@@ -9057,19 +9057,19 @@ html[data-theme="astral-nexus"] :is(#rankText,.rank){color:#dcc084!important;tex
     btn.type = "button";
     btn.className = "set-nav-card";
     btn.dataset.sv = "oracle";
-    btn.innerHTML = '<div><b>Oracle Engine</b><small>Configure Built-in Heuristic Oracle or Local AI endpoint</small></div><span class="chev" aria-hidden="true">›</span>';
+    btn.innerHTML = '<div><b>Fourth Wall Engine</b><small>Configure Built-in Fourth Wall or Local AI endpoint</small></div><span class="chev" aria-hidden="true">›</span>';
     setList.appendChild(btn);
 
     const view = document.createElement("div");
     view.id = "set-oracle";
     view.className = "set-subview";
     view.innerHTML = `
-      <div class="sub-sticky-head"><button type="button" class="btn-ghost set-back">← Back</button><span class="panel-title">Oracle Engine</span></div>
-      <p style="font-size:12.5px;opacity:.8;margin:4px 0 12px">Choose how the central System Oracle runs. Your existing configuration is preserved automatically on this device.</p>
+      <div class="sub-sticky-head"><button type="button" class="btn-ghost set-back">← Back</button><span class="panel-title">Fourth Wall Engine</span></div>
+      <p style="font-size:12.5px;opacity:.8;margin:4px 0 12px">Choose how the central Fourth Wall runs. Your existing configuration is preserved automatically on this device.</p>
       <div style="display:flex;flex-direction:column;gap:8px">
         <label class="label-tiny" for="oMode">Engine Mode</label>
         <select id="oMode" class="sys-select">
-          <option value="off">Off — Built-in Heuristic Oracle (offline)</option>
+          <option value="off">Off — Built-in Fourth Wall (offline)</option>
           <option value="server">Local Server Endpoint (Ollama / OpenAI-compat)</option>
         </select>
         <label class="label-tiny" for="oUrl">Endpoint URL</label>
@@ -9148,7 +9148,7 @@ html[data-theme="astral-nexus"] :is(#rankText,.rank){color:#dcc084!important;tex
   }
 
   // =========================================================================
-  // 3. PART 1 & 2 — SYSTEM ORACLE 12-CAPABILITY ENGINE + 3-STAGE ACTIONS
+  // 3. PART 1 & 2 — SYSTEM FOURTH WALL 12-CAPABILITY ENGINE + 3-STAGE ACTIONS
   // =========================================================================
   const ORACLE_CAPS = [
     { id:"scenario", label:"Scenario Architect", sample:"Turn 'launch my portfolio' into a Main Scenario" },
@@ -9435,7 +9435,7 @@ html[data-theme="astral-nexus"] :is(#rankText,.rank){color:#dcc084!important;tex
 
     const bar = document.createElement("div");
     bar.id = "oCapBar";
-    bar.setAttribute("aria-label", "Oracle Capabilities");
+    bar.setAttribute("aria-label", "Fourth Wall Capabilities");
     bar.innerHTML = ORACLE_CAPS.map(c => `<button type="button" class="o-cap-pill" data-cap="${c.id}">${esc(c.label)}</button>`).join("");
 
     chips.before(fold);
@@ -9825,7 +9825,7 @@ html[data-theme="astral-nexus"] :is(#rankText,.rank){color:#dcc084!important;tex
     btn.type = "button";
     btn.className = "set-nav-card";
     btn.dataset.sv = "profile";
-    btn.innerHTML = '<div><b>Player Profile (Oracle Context)</b><small>Circumstances, schedule & preferences — all optional</small></div><span class="chev" aria-hidden="true">›</span>';
+    btn.innerHTML = '<div><b>Player Profile (Fourth Wall Context)</b><small>Circumstances, schedule & preferences — all optional</small></div><span class="chev" aria-hidden="true">›</span>';
     setList.prepend(btn);
 
     const view = document.createElement("div");
@@ -9833,7 +9833,7 @@ html[data-theme="astral-nexus"] :is(#rankText,.rank){color:#dcc084!important;tex
     view.className = "set-subview";
     view.innerHTML = `
       <div class="sub-sticky-head"><button type="button" class="btn-ghost set-back">← Back</button><span class="panel-title">Player Profile</span></div>
-      <p style="font-size:12.5px;opacity:.8;margin:4px 0 10px">Help the System Oracle recommend realistic Quests suited to your real schedule. Every field is optional and saved only on this device.</p>
+      <p style="font-size:12.5px;opacity:.8;margin:4px 0 10px">Help the Fourth Wall recommend realistic Quests suited to your real schedule. Every field is optional and saved only on this device.</p>
       <div class="prof-grid">
         <label for="pfCirc">Current Circumstance</label>
         <select id="pfCirc" class="sys-select">
@@ -10679,7 +10679,7 @@ html[data-theme="constellation-light"] .tut-nav button.primary{ background:#2464
       section:"RADIAL WHEEL",
       title:"Floating Menu Ball — Live Open",
       bullets:[
-        "The radial wheel just opened live! Use it anytime to jump to Quests, Oracle, Journal, Focus, or Rewards.",
+        "The radial wheel just opened live! Use it anytime to jump to Quests, Fourth Wall, Journal, Focus, or Rewards.",
         "Tap anywhere outside (or the ball again) to close it cleanly."
       ],
       target:"#ball", pos:"top",
@@ -10738,11 +10738,11 @@ html[data-theme="constellation-light"] .tut-nav button.primary{ background:#2464
       nav:()=>{ closeTempPanels(); goNav("user", "orv"); clickOrvPane("fables"); }
     },
     {
-      section:"ORACLE",
-      title:"System Oracle",
+      section:"FOURTH WALL",
+      title:"Fourth Wall",
       bullets:[
         "Ask for daily plans, ORV-inspired Scenario names, or quick-win recommendations.",
-        "Use the collapsible Tools drawer inside Oracle without cluttering your chat."
+        "Use the collapsible Tools drawer inside Fourth Wall without cluttering your chat."
       ],
       target:"#tab-oracle", pos:"top",
       nav:()=>{ closeTempPanels(); goNav("menu", null, "oracle"); }
@@ -10773,7 +10773,7 @@ html[data-theme="constellation-light"] .tut-nav button.primary{ background:#2464
       title:"Settings → Player Profile",
       bullets:[
         "Fill out your goals, interests, schedule & constraints (all optional).",
-        "Both the System Oracle and Bonus Quests read this to tailor suggestions to you."
+        "Both the Fourth Wall and Bonus Quests read this to tailor suggestions to you."
       ],
       target:"#set-profile", fallback:"#setCard", pos:"top",
       nav:()=>{ closeTempPanels(); openSettingsSub("player profile"); }
@@ -12425,7 +12425,7 @@ html[data-theme="astral-nexus"] .pv-dlg {
     };
   }
 
-  // Oracle helper API (never mutates unless Player approves a proposal card)
+  // Fourth Wall helper API (never mutates unless Player approves a proposal card)
   window.Providence = {
     getSummary() {
       const goals = ensureGoals();
@@ -12499,7 +12499,7 @@ html[data-theme="astral-nexus"] .pv-dlg {
         proposal: {
           type: "create_personal_goal",
           title: cleanTitle,
-          desc: prof.circumstance ? `Aligned with player context (${prof.circumstance}).` : "Personal goal drafted with Oracle assistance.",
+          desc: prof.circumstance ? `Aligned with player context (${prof.circumstance}).` : "Personal goal drafted with Fourth Wall assistance.",
           outcome: `Complete the 3 core milestones and sustain steady progress on "${cleanTitle}".`,
           deadline: suggestedDue,
           priority: "Medium",
@@ -12547,7 +12547,7 @@ html[data-theme="astral-nexus"] .pv-dlg {
       goals.unshift(goal);
       saveState();
       checkExternalProgressUpdates(true);
-      sysLog("Providence Established", `Oracle proposal approved: "${goal.title}" with ${goal.milestones.length} milestones and ${goal.links.length} linked activities.`);
+      sysLog("Providence Established", `Fourth Wall proposal approved: "${goal.title}" with ${goal.milestones.length} milestones and ${goal.links.length} linked activities.`);
       sysToast(`[System] Goal established: ${goal.title}`);
       renderGoals();
       return `Created personal goal "${goal.title}" with ${goal.milestones.length} milestones and ${goal.links.length} linked activities.`;
@@ -12963,7 +12963,7 @@ html[data-theme="astral-nexus"] .rw-sug-box {
   // =========================================================================
   // 1. SEMANTIC VERSIONING (2.1.0) & CHANGELOG
   // =========================================================================
-  window.APP_VERSION = "2.4.3";
+  window.APP_VERSION = "2.4.4";
   window.APP_CHANGELOG = [
     { ver: "2.4.2", date: "2027-01-01", type: "PATCH", notes: "Added individual Show/Hide toggles for Quests, Habits, and Scenarios dots & chips inside Settings → Customize." },
     { ver: "2.4.1", date: "2027-01-01", type: "PATCH", notes: "Fixed blank screen on New/Edit Main Scenario by using body[data-page=user][data-sub=scenario-create] visibility rules; made sticky sub-view headers solid opaque to eliminate text bleed; grouped System Info & Lore modules into clean collapsible sections under Modules & Guides and Version & Changelog." },
@@ -12974,8 +12974,8 @@ html[data-theme="astral-nexus"] .rw-sug-box {
     { ver: "2.1.2", date: "2027-01-01", type: "PATCH", notes: "Fixed clipped AM/PM time inputs and placeholder text in Daily Input Reminders; replaced raw target IDs (e.g. todos → Quests); added native Android notification detection, Test Alert button, and instant alarm re-sync; hid browser-only Web Push / VAPID prompt inside APK." },
     { ver: "2.1.1", date: "2027-01-01", type: "PATCH", notes: "Fixed oversized input boxes in Pomodoro Settings, Fitness steps, and Scenario scheduling; pinned Title rarity badges cleanly top-right on long names; upgraded ORV AI Scenario naming with expanded thematic banks, topic weaving, and anti-repeat memory." },
     { ver: "2.1.0", date: "2027-01-01", type: "MINOR", notes: "Added Pomodoro timer mode in Focus, customizable Daily Input Reminders, Scenario Start Time & Time Limit (days), profile-based Reward suggestions, compact Providence Archive, distinct theme-adaptive Star Stream buttons, expanded System Info & Lore documentation, and Semantic Versioning." },
-    { ver: "2.0.0", date: "2026-12-31", type: "MAJOR", notes: "Introduced Providence Personal Goal Progression System with milestones, deduplicated links to Scenarios/Objectives/Quests, Menu Ball navigation, and optional Oracle Strategist proposals." },
-    { ver: "1.x (legacy v74–v78)", date: "Prior", type: "LEGACY", notes: "Unified Scenarios, Star Stream (Viewers, Probability, Sponsors, 9 Stigmas, Fables), Oracle AI, 4 visual themes, Fitness AI generator, Wallet accounts, and PWA offline support." }
+    { ver: "2.0.0", date: "2026-12-31", type: "MAJOR", notes: "Introduced Providence Personal Goal Progression System with milestones, deduplicated links to Scenarios/Objectives/Quests, Menu Ball navigation, and optional Fourth Wall Strategist proposals." },
+    { ver: "1.x (legacy v74–v78)", date: "Prior", type: "LEGACY", notes: "Unified Scenarios, Star Stream (Viewers, Probability, Sponsors, 9 Stigmas, Fables), Fourth Wall AI, 4 visual themes, Fitness AI generator, Wallet accounts, and PWA offline support." }
   ];
 
   if (window.SystemLog && typeof window.SystemLog.add === "function") {
@@ -14442,8 +14442,8 @@ html[data-theme="constellation-light"] #tab-calendar .gcal-item { background: rg
   const input = form.querySelector("input");
   const bar = document.createElement("div");
   bar.style.cssText = "display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0";
-  bar.innerHTML = '<button type="button" class="btn-ghost" id="fwMic">🎤 Talk</button><select class="sys-select" id="fwLang" aria-label="Speech language" style="width:auto"><option value="en-US">English</option><option value="fil-PH">Filipino / Taglish</option></select><button type="button" class="btn-ghost" id="fwVoice"></button><small id="fwStatus" role="status"></small>';
-  form.before(bar);
+  bar.innerHTML = '<button type="button" class="btn-ghost" id="fwMic" aria-label="Talk">🎤</button><select class="sys-select" id="fwLang" aria-label="Speech language" style="width:auto"><option value="en-US">English</option><option value="fil-PH">Filipino / Taglish</option></select><button type="button" class="btn-ghost" id="fwVoice"></button><small id="fwStatus" role="status"></small>';
+  form.before(bar); form.prepend(bar.querySelector("#fwMic"));
   const $ = id => document.getElementById(id);
   const pref = (k, v) => { try { if (v !== undefined) localStorage.setItem(k, v); return localStorage.getItem(k); } catch { return null; } };
   const say = m => { $("fwStatus").textContent = m; };
@@ -14454,17 +14454,18 @@ html[data-theme="constellation-light"] #tab-calendar .gcal-item { background: rg
 
   const hush = () => { cap?.TextToSpeech?.stop().catch(() => {}); window.speechSynthesis?.cancel(); };
   $("fwVoice").onclick = () => { pref("fw_voice", pref("fw_voice") === "1" ? "0" : "1"); hush(); label(); };
-  window.fwSpeak = text => {
-    if (pref("fw_voice") !== "1") return;
+  window.fwSpeak = (text, test) => {
+    if (!test && pref("fw_voice") !== "1") return;
+    const rate = Number(pref("fw_rate")) || 1;
     hush();
     const clean = String(text).replace(/[*#`•\[\]{}_]/g, " ").slice(0, 600), lang = $("fwLang").value;
-    if (cap?.TextToSpeech) cap.TextToSpeech.speak({ text: clean, lang }).catch(() => say("No voice available for this language."));
-    else if (window.speechSynthesis) { const u = new SpeechSynthesisUtterance(clean); u.lang = lang; speechSynthesis.speak(u); }
+    if (cap?.TextToSpeech) cap.TextToSpeech.speak({ text: clean, lang, rate }).catch(() => say("No voice available for this language."));
+    else if (window.speechSynthesis) { const u = new SpeechSynthesisUtterance(clean); u.lang = lang; u.rate = rate; speechSynthesis.speak(u); }
     else say("Spoken replies aren't supported here.");
   };
 
   let stop = null;
-  const done = msg => { stop = null; $("fwMic").textContent = "🎤 Talk"; say(msg || (input.value ? "Check the text, then send." : "No speech detected.")); };
+  const done = msg => { stop = null; $("fwMic").textContent = "🎤"; say(msg || (input.value ? "Check the text, then send." : "No speech detected.")); };
   $("fwMic").onclick = async () => {
     if (stop) { const s = stop; done(); s(); return; }
     hush();
@@ -14479,7 +14480,7 @@ html[data-theme="constellation-light"] #tab-calendar .gcal-item { background: rg
         await SR.addListener("partialResults", d => { input.value = d.matches?.[0] || input.value; });
         await SR.addListener("listeningState", d => { if (d.status === "stopped" && stop) setTimeout(() => stop && done(), 600); });
         stop = () => SR.stop().catch(() => {});
-        $("fwMic").textContent = "⏹ Stop"; say("Listening…");
+        $("fwMic").textContent = "⏹"; say("Listening…");
         await SR.start({ language, partialResults: true, popup: false });
       } else if (Web) {
         const r = new Web();
@@ -14488,12 +14489,233 @@ html[data-theme="constellation-light"] #tab-calendar .gcal-item { background: rg
         r.onerror = e => done("Voice error: " + e.error + ". Type instead.");
         r.onend = () => stop && done();
         stop = () => r.stop();
-        $("fwMic").textContent = "⏹ Stop"; say("Listening…");
+        $("fwMic").textContent = "⏹"; say("Listening…");
         r.start();
       } else say("Voice input isn't supported here. Type instead.");
     } catch (e) { done("Voice failed: " + (e?.message || e)); }
   };
 })();
 </script>
+<script id="fw-actions">
+(() => {
+  const base = window.fwCommand;
+  let wait = null;
+  const PAGES = { quest: "todos", task: "todos", focus: "focus", wallet: "money", money: "money", providence: "goals", goal: "goals", "star stream": "orv", scenario: "orv", reward: "shop", calendar: "calendar", journal: "journal", habit: "dailies", fitness: "fit" };
+  const $ = id => document.getElementById(id);
+  const confirmIt = (what, run) => { wait = run; return `Action Requires Confirmation: ${what}? Say yes or no.`; };
+  const find = (list, name, key) => {
+    const n = name.replace(/["']/g, "").trim().toLowerCase();
+    const exact = list.filter(x => String(x[key]).toLowerCase() === n);
+    return exact.length ? exact : list.filter(x => String(x[key]).toLowerCase().includes(n));
+  };
+  const one = (list, name, key, run) => {
+    const m = find(list, name, key);
+    if (!m.length) return `I couldn't find "${name}".`;
+    if (m.length > 1) return "Which one? " + m.slice(0, 5).map(x => x[key]).join(", ") + ". Repeat the command with the full name.";
+    return run(m[0]);
+  };
+  const date = v => {
+    const m = v.trim().toLowerCase().match(/^(today|tomorrow|bukas|\d{4}-\d\d-\d\d)(?:\s+(?:at\s+)?(\d{1,2}):(\d\d))?$/);
+    if (!m) return null;
+    const d = new Date(); if (m[1] === "tomorrow" || m[1] === "bukas") d.setDate(d.getDate() + 1);
+    const day = /^\d/.test(m[1]) ? m[1] : `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    return `${day}T${m[2] ? m[2].padStart(2, "0") + ":" + m[3] : "23:59"}`;
+  };
+  const apply = msg => { saveState(); render(); return "System Notification: " + msg; };
+
+  // Text in quotes is kept whole, so titles may contain words like "to".
+  let names = [];
+  const un = v => v.replace(/§(\d+)/g, (_, i) => names[i]);
+  const M = (text, re) => text.match(re)?.map(x => x == null ? x : un(x)) || null;
+  function handle(raw) {
+    names = [];
+    const q = raw.trim().replace(/["“”„«»]([^"“”„«»]+)["“”„«»]/g, (_, x) => "§" + (names.push(x.trim()) - 1)).replace(/[.!?]+$/, ""), t = q.toLowerCase();
+    if (wait) {
+      const run = wait; wait = null;
+      if (/^(yes|oo|opo|sige|confirm)\b/.test(t)) return run();
+      if (/^(no|hindi|cancel|wag)\b/.test(t)) return "Request cancelled.";
+    }
+    let m = t.match(/^(?:open|go to|buksan(?: ang| yung)?)\s+(?:my |the )?(.+?)s?(?: page| tab)?$/);
+    if (m && PAGES[m[1]]) {
+      const b = document.querySelector(`[data-tab="${PAGES[m[1]]}"]`);
+      if (!b) return "I can't open that section directly yet.";
+      setTimeout(() => b.click(), 300); return `Opening ${m[1]}.`;
+    }
+    if (/^(start|pause|resume|reset)\b.*\b(focus|timer)\b/.test(t)) {
+      const b = $(t.startsWith("reset") ? "timerResetBtn" : "timerStartBtn");
+      if (!b) return "The Focus timer isn't available.";
+      const running = /pause/i.test(b.textContent);
+      if (t.startsWith("pause") ? !running : !t.startsWith("reset") && running) return "The timer is already in that state.";
+      b.click(); return "Focus timer updated.";
+    }
+    const money = state.money || (state.money = []);
+    m = M(q, /^(?:add|log|record)\s+(?:an? )?(expense|income)\s+(?:of )?(?:₱|php )?([\d,.]+)(?: pesos)?(?:\s+(?:for|from|sa)\s+(.+))?$/i);
+    if (m) {
+      const amt = Number(m[2].replace(/,/g, "")), type = m[1].toLowerCase() === "income" ? "in" : "out", cat = m[3] || "Other", acct = (state.accounts || ["Cash"])[0];
+      if (!(amt > 0)) return "Tell me an amount above 0.";
+      return confirmIt(`save ${m[1].toLowerCase()} of ${amt} for ${cat} (${acct})`, () => { money.unshift({ acct, type, amt, cat, note: "", date: getToday() }); return apply("Transaction saved."); });
+    }
+    if (/\b(balance|wallet)\b/.test(t) && /\b(show|what|how|magkano|ilan)\b/.test(t)) return "Wallet balance: " + money.reduce((n, x) => n + (x.type === "in" ? +x.amt : x.type === "out" ? -x.amt : 0), 0).toFixed(2);
+    if (/\b(transactions|expenses|spending|spent|nagastos)\b/.test(t)) {
+      const month = money.filter(x => x.type === "out" && String(x.date).startsWith(getToday().slice(0, 7)));
+      return `Spent this month: ${month.reduce((n, x) => n + +x.amt, 0).toFixed(2)}\n` + money.slice(0, 5).map(x => `• ${x.date} ${x.type} ${x.amt} ${x.cat}`).join("\n");
+    }
+    if (/\b(goals?|providence)\b/.test(t) && /\b(show|list|what|ipakita|ano)\b/.test(t)) return "Providence goals:\n" + ((state.personalGoals || []).map(g => "• " + (g.title || g.name)).join("\n") || "None right now.");
+
+    const todos = state.todos || [], scen = state.scenarios || [];
+    m = M(q, /^(?:rename|edit|change)\s+(quest|task|scenario)\s+(.+?)\s+(?:to|into)\s+(.+)$/i);
+    if (m) {
+      const sc = m[1].toLowerCase() === "scenario", key = sc ? "title" : "text";
+      return one(sc ? scen : todos, m[2], key, x => confirmIt(`rename "${x[key]}" to "${m[3]}"`, () => { x[key] = m[3].slice(0, 120); return apply("Renamed."); }));
+    }
+    m = M(q, /^(?:set|change)\s+(?:the )?priority (?:of )?(?:quest |task )?(.+?)\s+to\s+(low|med|medium|high)$/i);
+    if (m) return one(todos, m[1], "text", x => confirmIt(`set "${x.text}" to ${m[2]} priority`, () => { x.tier = m[2].toLowerCase().replace("medium", "med"); return apply("Priority updated."); }));
+    m = M(q, /^(?:set|change)\s+(?:the )?difficulty (?:of )?(quest |task |scenario )?(.+?)\s+to\s+(easy|medium|normal|hard|extreme)$/i);
+    if (m) {
+      const d = m[3].toLowerCase(), wantScen = /scenario/i.test(m[1] || "");
+      const quest = !wantScen && find(todos, m[2], "text").length;
+      if (quest) {
+        if (d === "extreme") return "Quests can be Easy, Medium or Hard.";
+        const v = d === "easy" ? "Easy" : d === "hard" ? "Hard" : "Medium";
+        return one(todos, m[2], "text", x => confirmIt(`set the difficulty of "${x.text}" to ${v}`, () => { x.level = v; return apply("Difficulty updated."); }));
+      }
+      const v = d === "medium" ? "Normal" : d[0].toUpperCase() + d.slice(1);
+      return one(scen, m[2], "title", x => confirmIt(`set "${x.title}" to ${v}`, () => { x.difficulty = v; return apply("Difficulty updated."); }));
+    }
+    m = M(q, /^(?:set|change|move)\s+(?:the )?(?:deadline|due date)\s+(?:of |for )?(quest |task |scenario )?(.+?)\s+to\s+(.+)$/i);
+    if (m) {
+      const sc = /scenario/i.test(m[1] || ""), key = sc ? "title" : "text", due = date(m[3]);
+      if (!due) return "Use today, tomorrow or YYYY-MM-DD, with an optional time like 17:00.";
+      return one(sc ? scen : todos, m[2], key, x => confirmIt(`set the deadline of "${x[key]}" to ${due.replace("T", " ")}`, () => { x.due = due; return apply("Deadline updated."); }));
+    }
+    m = M(q, /^(?:set|change)\s+(?:the )?time limit (?:of |for )?(?:quest |task )?(.+?)\s+to\s+(\d+)\s*(minutes?|mins?|hours?|hrs?)?$/i);
+    if (m) {
+      const mins = Number(m[2]) * (/^h/i.test(m[3] || "") ? 60 : 1);
+      if (!(mins > 0)) return "Tell me a time above 0.";
+      return one(todos, m[1], "text", x => confirmIt(`give "${x.text}" ${mins} minutes`, () => { x.mins = mins; return apply("Time limit updated."); }));
+    }
+    m = M(q, /^(?:set|change)\s+(?:the )?start time (?:of |for )?(?:scenario )?(.+?)\s+to\s+(\d{1,2}):(\d\d)$/i);
+    if (m) {
+      if (m[2] > 23 || m[3] > 59) return "Use a time like 14:30.";
+      const time = m[2].padStart(2, "0") + ":" + m[3];
+      return one(scen, m[1], "title", x => confirmIt(`set "${x.title}" to start at ${time}`, () => { x.startTime = time; return apply("Start time updated."); }));
+    }
+    m = M(q, /^(?:delete|remove)\s+(quest|task)\s+(.+)$/i);
+    if (m) return one(todos, m[2], "text", x => confirmIt(`delete the quest "${x.text}"`, () => { state.todos = state.todos.filter(y => y !== x); return apply("Quest deleted."); }));
+    m = M(q, /^(?:complete|finish|tapusin)\s+(?:quest |task )?(.+)$/i) || M(q, /^mark\s+(?:quest |task )?(.+?)\s+(?:as )?(?:done|complete)d?$/i);
+    if (m) return one(todos.filter(x => !x.done), m[1], "text", x => confirmIt(`mark "${x.text}" completed`, () => {
+      const title = [...document.querySelectorAll("#tab-todos .item-title")].find(e => e.textContent.trim() === x.text);
+      const box = title?.closest("li")?.querySelector("input[type=checkbox],[class*=check]");
+      if (!box) return "I couldn't tick that one. Please tick it in Quests.";
+      box.click(); return "System Notification: Quest completed.";
+    }));
+    return null;
+  }
+  window.fwCommand = q => handle(q) ?? base(un(q.replace(/["“”„«»]([^"“”„«»]+)["“”„«»]/g, "$1")));
+
+  // Move voice settings into the app's settings once that page exists.
+  setInterval(() => {
+    const box = $("set-oracle"), lang = $("fwLang");
+    if (!box || !lang || box.contains(lang)) return;
+    const wrap = document.createElement("div");
+    wrap.innerHTML = '<h4>Voice</h4><label>Speech language</label><label>Speech speed <input type="range" id="fwRate" min="0.5" max="1.5" step="0.1"></label><button type="button" class="btn-ghost" id="fwTest">Test voice</button><p><small>Commands: open wallet · add expense 150 for transport · rename quest "A" to "B" · set priority of "A" to high · set deadline of "A" to tomorrow 17:00 · complete "A" · start focus. Changes ask for confirmation. Talk needs microphone permission.</small></p>';
+    box.append(wrap);
+    wrap.querySelector("label").append(lang, $("fwVoice"));
+    const rate = $("fwRate");
+    try { rate.value = localStorage.getItem("fw_rate") || 1; } catch {}
+    rate.onchange = () => { try { localStorage.setItem("fw_rate", rate.value); } catch {} };
+    $("fwTest").onclick = () => window.fwSpeak("Fourth Wall online.", true);
+  }, 1000);
+})();
+</script>
+<script id="fw-menu">
+// Tap-to-use menu, so no command has to be memorised.
+(() => {
+  const form = document.getElementById("oAsk");
+  if (!form) return;
+  const input = form.querySelector("input");
+  const send = text => { input.value = text; form.requestSubmit(); };
+  const quests = () => (state.todos || []).filter(x => !x.done).map(x => x.text);
+  const scens = () => (state.scenarios || []).filter(x => x.status !== "completed").map(x => x.title);
+  const q = s => `"${String(s).replace(/["“”]/g, "")}"`;
+  const name = { t: "text", l: "Quest name" };
+  const A = {
+    "New quest": [[name], v => `create quest ${q(v[0])}`],
+    "Complete quest": [[quests], v => `complete ${q(v[0])}`],
+    "Rename quest": [[quests, { t: "text", l: "New name" }], v => `rename quest ${q(v[0])} to ${q(v[1])}`],
+    "Quest priority": [[quests, ["low", "med", "high"]], v => `set priority of ${q(v[0])} to ${v[1]}`],
+    "Quest difficulty": [[quests, ["easy", "medium", "hard"]], v => `set difficulty of quest ${q(v[0])} to ${v[1]}`],
+    "Quest deadline": [[quests, { t: "datetime-local" }], v => `set deadline of quest ${q(v[0])} to ${v[1].replace("T", " ")}`],
+    "Quest time limit": [[quests, { t: "number", l: "Minutes" }], v => `set time limit of ${q(v[0])} to ${v[1]} minutes`],
+    "Scenario start time": [[scens, { t: "time" }], v => `set start time of ${q(v[0])} to ${v[1]}`],
+    "Delete quest": [[quests], v => `delete quest ${q(v[0])}`],
+    "Rename scenario": [[scens, { t: "text", l: "New name" }], v => `rename scenario ${q(v[0])} to ${q(v[1])}`],
+    "Scenario difficulty": [[scens, ["easy", "normal", "hard", "extreme"]], v => `set difficulty of scenario ${q(v[0])} to ${v[1]}`],
+    "Scenario deadline": [[scens, { t: "datetime-local" }], v => `set deadline of scenario ${q(v[0])} to ${v[1].replace("T", " ")}`],
+    "Add expense": [[{ t: "number", l: "Amount" }, { t: "text", l: "For what?" }], v => `add expense ${v[0]} for ${v[1]}`],
+    "Add income": [[{ t: "number", l: "Amount" }, { t: "text", l: "From what?" }], v => `add income ${v[0]} for ${v[1]}`],
+    "Wallet balance": [[], () => "show wallet balance"],
+    "Spending this month": [[], () => "show expenses"],
+    "Start focus": [[], () => "start focus"]
+  };
+  const menu = document.createElement("details");
+  menu.innerHTML = '<summary>✦ What can Fourth Wall do?</summary><div style="display:grid;gap:8px;margin-top:8px"><select class="sys-select" aria-label="Action"><option value="">Choose an action…</option></select><div style="display:grid;gap:8px"></div><button type="button" class="btn-primary" hidden>Continue</button></div>';
+  const pick = menu.querySelector("select"), fields = pick.nextElementSibling, go = fields.nextElementSibling;
+  Object.keys(A).forEach(k => pick.add(new Option(k, k)));
+  pick.onchange = () => {
+    fields.replaceChildren();
+    go.hidden = !pick.value;
+    (A[pick.value]?.[0] || []).forEach(spec => {
+      let el;
+      if (typeof spec === "function" || Array.isArray(spec)) {
+        el = document.createElement("select"); el.className = "sys-select";
+        const items = Array.isArray(spec) ? spec : spec();
+        if (!items.length) el.add(new Option("Nothing to choose yet", ""));
+        items.forEach(x => el.add(new Option(x, x)));
+      } else {
+        el = document.createElement("input"); el.className = "sys-input"; el.type = spec.t; el.placeholder = spec.l || "";
+      }
+      el.setAttribute("aria-label", spec.l || "Choice");
+      fields.append(el);
+    });
+  };
+  go.onclick = () => {
+    const values = [...fields.children].map(e => e.value.trim());
+    if (values.some(v => !v)) return alert("Fill in every box first.");
+    menu.open = false;
+    send(A[pick.value][1](values));
+  };
+  const yn = document.createElement("div");
+  yn.style.cssText = "display:none;gap:8px;margin:8px 0";
+  ["Yes", "No"].forEach(t => {
+    const b = document.createElement("button"); b.type = "button"; b.className = "btn-primary"; b.textContent = t;
+    b.onclick = () => send(t.toLowerCase()); yn.append(b);
+  });
+  form.before(menu, yn);
+  setInterval(() => {
+    const last = (state.oracleHistory || []).at(-1);
+    yn.style.display = last && !last.me && /^Action Requires Confirmation/.test(last.text) ? "flex" : "none";
+    // Keep the assistant's other tools in the same menu.
+    const tools = [...document.querySelectorAll("#tab-oracle summary")].find(x => x.textContent.startsWith("Tools"))?.parentElement;
+    if (tools && !menu.contains(tools)) menu.append(tools);
+  }, 500);
+})();
+</script>
+<style id="fw-skin">
+/* Fourth Wall: a System window drawn with the active theme's own accent */
+#tab-oracle{--fw:var(--cyan-bright,var(--gold,currentColor))}
+#tab-oracle .panel-title{letter-spacing:.18em}
+#tab-oracle .panel-title::before{content:"【 ";color:var(--fw)}
+#tab-oracle .panel-title::after{content:" 】";color:var(--fw)}
+#oLog>*{border-left:2px solid var(--fw)!important}
+#oLog>.me,#oLog>.o-me{border-left-width:1px!important;border-right:3px solid var(--fw)!important}
+#oLog:empty::before{content:"◈ Fourth Wall is observing. Ask, or choose an action below.";display:block;text-align:center;opacity:.65;padding:24px 8px}
+#tab-oracle details{border:1px solid color-mix(in srgb,var(--fw) 40%,transparent);border-radius:10px;padding:10px 12px;margin:8px 0}
+#tab-oracle summary{cursor:pointer;color:var(--fw);font-weight:600}
+#oAsk{display:flex;gap:8px;align-items:center}
+#oAsk input{flex:1;min-width:0}
+#fwMic{flex:0 0 48px;width:48px;height:48px;min-width:48px;padding:0;border-radius:50%;border:1px solid var(--fw)}
+#fwStatus:empty{display:none}
+</style>
 </body>
 </html>
